@@ -1,14 +1,6 @@
-
-/* Three independent layouts for the Alpika landing, switched via ?variant=. */
-const variants = [
-  { key: 'A', title: 'На зацепах' },
-  { key: 'B', title: 'Тропа вверх' },
-  { key: 'C', title: 'Точка опоры' },
-];
+/* Visual prototype for the Alpika landing. */
 const params = new URLSearchParams(location.search);
 const outcome = params.get('outcome');
-let variant = variants.findIndex(({ key }) => key === params.get('variant'));
-if (variant < 0) variant = 0;
 const site = document.querySelector('#site');
 const dialog = document.querySelector('#booking');
 const booking = document.querySelector('#booking-content');
@@ -25,10 +17,6 @@ const demoWeek = {
   kids: [[1, '17:00'], [3, '17:00']],
 };
 const scenes = {
-  first: 'Инструктор и новичок у скалолазной стены',
-  kids: 'Ребёнок на скалолазной стене',
-  all: 'Скалолаз на нависающей стене',
-  club: 'Участники тренировки отдыхают на матах',
   'alpika-gym': 'Стена скалодрома с жёлтыми секциями и страховочными верёвками',
   'alpika-adults': 'Скалолазка на нависающей стене у окна',
   'alpika-kids': 'Дети и взрослые тренируются на скалодроме со страховкой',
@@ -38,11 +26,10 @@ const scenes = {
   'alpika-gallery-05': 'Скалолазка в широком распоре между стенами',
   'alpika-gallery-06': 'Двое скалолазов у нависающей стены',
 };
-const conceptGallery = ['first', 'kids', 'all', 'club'];
 const alpikaGallery = ['alpika-gallery-02', 'alpika-gallery-03', 'alpika-gallery-04', 'alpika-gallery-05', 'alpika-gallery-06'];
 
-function image(scene, eager = false) {
-  return `<img src="./assets/${scene}.jpg" alt="${scenes[scene]}" ${eager ? '' : 'loading="lazy"'}>`;
+function image(scene) {
+  return `<img src="./assets/${scene}.jpg" alt="${scenes[scene]}" loading="lazy">`;
 }
 
 function heading(kicker, title) {
@@ -74,20 +61,16 @@ function header() {
 
 const aboutText = '«Альпика» — клуб скалолазания в Йошкар-Оле. На скалодроме можно попробовать себя на первых трассах, развивать технику и тренироваться вместе. Есть занятия для детей и тренировки для всех.';
 const directionCards = [
-  { scene: 'all', group: 'all', text: 'Для тех, кто хочет впервые попробовать скалолазание или продолжить тренироваться.' },
-  { scene: 'kids', group: 'kids', text: 'Знакомство со скалолазанием, движение и координация на стене.' },
+  { scene: 'alpika-adults', group: 'all', text: 'Для тех, кто хочет впервые попробовать скалолазание или продолжить тренироваться.' },
+  { scene: 'alpika-kids', group: 'kids', text: 'Знакомство со скалолазанием, движение и координация на стене.' },
 ];
 
-function directions({ includeFirst = false, photos = {} } = {}) {
+function directions() {
   return directionCards.map(({ scene, group, text }) => `<article class="direction">
-    <a class="direction-image" href="#schedule" data-group-link="${group}" aria-label="${groups[group]} — к календарю">${image(photos[group] ?? scene)}</a>
+    <a class="direction-image" href="#schedule" data-group-link="${group}" aria-label="${groups[group]} — к календарю">${image(scene)}</a>
     <div><h3>${groups[group]}</h3><p>${text}</p>
     <a class="text-link" href="#schedule" data-group-link="${group}">Выбрать тренировку ${arrow}</a></div>
-  </article>`).join('') + (includeFirst ? `<article class="direction">
-    <a class="direction-image" href="#first" aria-label="Первое посещение">${image('first')}</a>
-    <div><h3>Первое посещение</h3><p>Как подготовиться к своему первому выходу на стену.</p>
-    <a class="text-link" href="#first">Что взять с собой ${arrow}</a></div>
-  </article>` : '');
+  </article>`).join('');
 }
 
 const steps = [
@@ -121,10 +104,10 @@ function scheduleNote() {
   </div>`;
 }
 
-function gallery(photos = conceptGallery, description = 'Иллюстрации тренировок на скалодроме.') {
+function gallery() {
   return `<section id="gallery" class="section gallery-section"><div class="shell">
-    <div class="section-heading">${heading('Фотогалерея', 'На стене и рядом')}<p>${description}</p></div>
-    <div class="gallery">${photos.map(scene => `<button type="button" data-scene="${scene}" aria-label="Увеличить фото. ${scenes[scene]}">${image(scene)}<span aria-hidden="true">↗</span></button>`).join('')}</div>
+    <div class="section-heading">${heading('Фотогалерея', 'На стене и рядом')}<p>Фотографии со скалодрома.</p></div>
+    <div class="gallery">${alpikaGallery.map(scene => `<button type="button" data-scene="${scene}" aria-label="Увеличить фото. ${scenes[scene]}">${image(scene)}<span aria-hidden="true">↗</span></button>`).join('')}</div>
   </div></section>`;
 }
 
@@ -143,14 +126,34 @@ function faq() {
 
 function contacts() {
   return `<footer id="contacts" class="contacts"><div class="shell">
-    <div class="contact-main"><div><p class="eyebrow">Контакты</p><h2>Клуб «Альпика»</h2><p>Йошкар-Ола, Республика Марий Эл</p></div>
-    <div><p>Уточните адрес, расписание и условия посещения в официальной группе.</p>
-    ${button('Клуб во ВКонтакте', vk)}</div></div>
-    <div class="footer-end"><a class="brand" href="#top">${mark()}<strong>Альпика</strong></a><a href="#top">Наверх ↑</a></div>
+    <div class="contact-main">
+      <div>
+        <p class="eyebrow">Контакты</p><h2>Клуб «Альпика»</h2>
+        <p>Йошкар-Ола, Республика Марий Эл<br>Вход со двора, второй этаж.</p>
+      </div>
+      <a class="contact-phone" href="tel:+79276842193">+7 (927) 684-21-93</a>
+    </div>
+    <div class="footer-end">
+      <div>
+        <a class="brand" href="#top">${mark()}<strong>Альпика</strong></a>
+        <nav class="contact-links" aria-label="Соцсети и карта">
+          <a href="${vk}" target="_blank" rel="noopener" aria-label="Группа ВКонтакте" title="ВКонтакте">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.1 18.5c-6.3 0-9.9-4.3-10.1-11.5h3.2c.2 5.3 2.5 7.5 4.3 8V7h3v4.6c1.8-.2 3.7-2.2 4.4-4.6h3c-.5 2.8-2.6 4.8-4 5.6 1.4.7 3.9 2.5 4.9 5.9h-3.3c-.7-2.2-2.4-3.9-5-4.1v4.1z"/></svg>
+          </a>
+          <a href="https://www.instagram.com/alpica_climbclub/" target="_blank" rel="noopener" aria-label="Страница в Instagram" title="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.7"/><circle cx="17.3" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
+          </a>
+          <a href="https://2gis.ru/yoshkarola/firm/70000001023336622/47.891601%2C56.629004" target="_blank" rel="noopener" aria-label="Клуб на карте 2ГИС" title="2ГИС">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 10c0 4.5-7 11-7 11s-7-6.5-7-11a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+          </a>
+        </nav>
+      </div>
+      <a href="#top">Наверх ↑</a>
+    </div>
   </div></footer>`;
 }
 
-function variantA() {
+function landing() {
   return `${header()}<main id="main">
     <section class="hero hero-a" aria-labelledby="hero-title">
       <div class="shell hero-copy"><p class="eyebrow">Клуб скалолазания · Йошкар-Ола</p>
@@ -165,68 +168,10 @@ function variantA() {
     </div></section>
     <section id="directions" class="section directions-section"><div class="shell">
       <div class="section-heading">${heading('Направления', 'Найдите свою трассу')}</div>
-      <div class="directions">${directions({ photos: { all: 'alpika-adults', kids: 'alpika-kids' } })}</div>
-    </div></section>
-    <section id="first" class="section first-section"><div class="shell">
-      <div class="section-heading">${heading('Первое посещение', 'Что нужно для старта')}</div>${firstVisit()}
-    </div></section>
-    <section id="schedule" class="section schedule-section"><div class="shell">
-      <div class="section-heading">${heading('Ближайшие 14 дней', 'Календарь тренировок')}</div>
-      <div class="schedule-body">${calendar()}${scheduleNote()}</div>
-    </div></section>
-    ${gallery(alpikaGallery, 'Фотографии со скалодрома.')}${faq()}
-  </main>${contacts()}`;
-}
-
-function variantB() {
-  return `${header()}<main id="main">
-    <section class="hero hero-b" aria-labelledby="hero-title">
-      <div class="shell hero-copy"><span class="sun-mark" aria-hidden="true">${mark()}</span>
-        <p class="eyebrow">Клуб скалолазания в Йошкар-Оле</p>
-        <h1 id="hero-title">Тропа вверх</h1>
-        <p>Первый шаг к скалолазанию начинается здесь.</p>
-        ${button('Найти своё занятие', '#directions')}
-      </div>
-    </section>
-    <section id="directions" class="section directions-section"><div class="shell">
-      <div class="section-heading">${heading('Начните с простого', 'Выберите занятие')}</div>
-      <div class="directions">${directions({ includeFirst: true })}</div>
-    </div></section>
-    <section id="about" class="section about-b"><div class="shell about-b-layout">
-      <div>${heading('О клубе', 'У каждой трассы — своё начало')}<p>${aboutText}</p>${button('Как проходит первый визит', '#first', 'outline')}</div>
-      <figure>${image('club')}</figure>
-    </div></section>
-    <section id="first" class="section first-section"><div class="shell first-layout">
-      <div class="section-heading">${heading('Первое посещение', 'Впервые на скалодроме?')}</div>${firstVisit()}
-    </div></section>
-    <section id="schedule" class="section schedule-section"><div class="shell">
-      <div class="section-heading">${heading('Ближайшие 14 дней', 'Когда встречаемся')}</div>
-      <div class="schedule-body">${calendar()}${scheduleNote()}</div>
-    </div></section>
-    ${gallery()}${faq()}
-  </main>${contacts()}`;
-}
-
-function variantC() {
-  return `${header()}<main id="main">
-    <section class="hero hero-c" aria-labelledby="hero-title">
-      <div class="shell hero-copy"><p class="eyebrow"><span></span> Клуб скалолазания · Йошкар-Ола</p>
-        <h1 id="hero-title">Найди свою<br><em>точку опоры</em></h1>
-        <p>Детские занятия и тренировки для всех.<br>От первого движения до своей трассы.</p>
-        <div class="hero-actions">${button('Выбрать тренировку')}<a class="text-link" href="#first">Первый визит ${arrow}</a></div>
-        <div class="hero-index"><a href="#schedule" data-group-link="all">Тренировки<br><strong>для всех</strong></a><a href="#schedule" data-group-link="kids">Занятия<br><strong>для детей</strong></a></div>
-        <a class="hero-sticker" href="#first"><span aria-hidden="true">↗</span><strong>Первый раз на стене?</strong><small>Как подготовиться</small></a>
-      </div>
-    </section>
-    <section id="about" class="section about-c"><div class="shell">
-      <div class="about-c-layout">${heading('О клубе', 'Скалолазание<br>в городе')}<p>${aboutText}</p></div>
-    </div></section>
-    <section id="directions" class="section directions-section"><div class="shell">
-      <div class="section-heading">${heading('Направления', 'Две группы. Одна стена.')}</div>
       <div class="directions">${directions()}</div>
     </div></section>
     <section id="first" class="section first-section"><div class="shell">
-      <div class="section-heading">${heading('Первое посещение', 'Подготовьтесь к старту')}</div>${firstVisit()}
+      <div class="section-heading">${heading('Первое посещение', 'Что нужно для старта')}</div>${firstVisit()}
     </div></section>
     <section id="schedule" class="section schedule-section"><div class="shell">
       <div class="section-heading">${heading('Ближайшие 14 дней', 'Календарь тренировок')}</div>
@@ -283,23 +228,6 @@ function showCalendar() {
   }).join('') : '<p class="empty">На ближайшие 14 дней тренировок этой группы нет. Посмотрите другую группу.</p>';
 }
 
-function render() {
-  const { key, title } = variants[variant];
-  document.body.dataset.variant = key;
-  site.innerHTML = `<div id="top">${[variantA, variantB, variantC][variant]()}</div>`;
-  document.querySelector('#variant-label').textContent = key + ' · ' + title;
-  document.querySelector('meta[name=theme-color]').content = ['#293c28', '#132923', '#dce4e7'][variant];
-  showCalendar();
-}
-
-function cycle(direction) {
-  variant = (variant + direction + variants.length) % variants.length;
-  const url = new URL(location.href);
-  url.searchParams.set('variant', variants[variant].key);
-  history.replaceState(null, '', url);
-  render();
-}
-
 const closeBooking = '<button class="close" type="button" data-close aria-label="Закрыть окно">×</button>';
 
 function bookingSummary(session) {
@@ -323,8 +251,6 @@ function openBooking(trigger) {
 }
 
 document.addEventListener('click', event => {
-  const cycleButton = event.target.closest('[data-cycle]');
-  if (cycleButton) cycle(Number(cycleButton.dataset.cycle));
   const groupButton = event.target.closest('[data-group], [data-group-link]');
   if (groupButton) {
     group = groupButton.dataset.group || groupButton.dataset.groupLink;
@@ -342,14 +268,6 @@ document.addEventListener('click', event => {
   if (event.target.closest('.mobile-nav a')) document.querySelector('.mobile-nav').open = false;
   if (event.target.closest('[data-close]') || event.target === dialog) dialog.close();
   if (event.target === photoDialog) photoDialog.close();
-});
-
-document.addEventListener('keydown', event => {
-  if (dialog.open || photoDialog.open || event.target.closest('input, textarea, select, [contenteditable]') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-    event.preventDefault();
-    cycle(event.key === 'ArrowLeft' ? -1 : 1);
-  }
 });
 
 dialog.addEventListener('close', () => {
@@ -400,4 +318,5 @@ booking.addEventListener('submit', event => {
   booking.querySelector('h2').focus();
 });
 
-render();
+site.innerHTML = `<div id="top">${landing()}</div>`;
+showCalendar();
