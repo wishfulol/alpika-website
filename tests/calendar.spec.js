@@ -34,8 +34,11 @@ test("посетитель выбирает тренировку с местам
 
     const available = page.getByRole("listitem").filter({ hasText: "Свободно 7 из 8" });
     const choose = available.getByRole("button", { name: /4 января/ });
+    await expect(choose).toHaveText("Выбрать");
     await choose.focus();
     await page.keyboard.press("Enter");
+    await expect(choose).toHaveText("Выбрано");
+    await expect(choose).toHaveAccessibleName(/^Выбрано:/);
     await expect(choose).toHaveAttribute("aria-pressed", "true");
     await expect(choose).toBeFocused();
     await expect(page.getByRole("status")).toContainText("Выбрана тренировка");
@@ -102,7 +105,7 @@ test("при быстрой смене выбора остаётся после�
   try {
     await page.goto(local.url);
     const first = page.getByRole("button", { name: /Выбрать.*28 декабря.*18:30/ });
-    const second = page.getByRole("button", { name: /Выбрать.*30 декабря.*18:30/ });
+    const second = page.getByRole("button", { name: /Выбр(?:ать|ано).*30 декабря.*18:30/ });
     await expect(first).toBeEnabled();
 
     // Удерживаем первую проверку доступности, пока посетитель меняет выбор.
@@ -120,10 +123,29 @@ test("при быстрой смене выбора остаётся после�
       await firstRequest;
       await second.click();
       await expect(second).toHaveAttribute("aria-pressed", "true");
+      await expect(second).toHaveText("Выбрано");
       await expect(first).toHaveAttribute("aria-pressed", "false");
     } finally {
       release();
     }
+  } finally {
+    await local.stop();
+  }
+});
+
+test("при смене выбранной тренировки прежняя кнопка снова предлагает выбор", async ({
+  page,
+}) => {
+  const local = await startLocalApp(() => new Date("2026-12-28T15:00:00Z"));
+  try {
+    await page.goto(local.url);
+    const first = page.getByRole("button", { name: /Выбр(?:ать|ано).*28 декабря.*18:30/ });
+    const second = page.getByRole("button", { name: /Выбр(?:ать|ано).*30 декабря.*18:30/ });
+    await first.click();
+    await expect(first).toHaveText("Выбрано");
+    await second.click();
+    await expect(second).toHaveText("Выбрано");
+    await expect(first).toHaveText("Выбрать");
   } finally {
     await local.stop();
   }
@@ -136,7 +158,7 @@ test("при переключении групп календарь обновл
   const local = await startLocalApp(() => new Date(time));
   try {
     await page.goto(local.url);
-    const training = page.getByRole("button", { name: /Выбрать.*28 декабря.*18:30/ });
+    const training = page.getByRole("button", { name: /Выбр(?:ать|ано).*28 декабря.*18:30/ });
     await training.click();
     await expect(training).toHaveAttribute("aria-pressed", "true");
     time = "2026-12-28T15:30:00Z";

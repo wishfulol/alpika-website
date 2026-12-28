@@ -79,17 +79,19 @@ export function mountCalendar(groups, period) {
 
   /** @param {Training} training @param {string} groupName */
   function trainingButton(training, groupName) {
+    const selected = training.id === selectedId;
+    const label = selected ? "Выбрано" : "Выбрать";
     const button = document.createElement("button");
     button.className = "button training-button";
     button.type = "button";
-    button.textContent = "Выбрать";
+    button.textContent = label;
     button.setAttribute(
       "aria-label",
-      `Выбрать: ${groupName}, ${fullDate.format(calendarDate(training.date))}, ${training.time}`,
+      `${label}: ${groupName}, ${fullDate.format(calendarDate(training.date))}, ${training.time}`,
     );
     button.disabled = !isSelectable(training);
     button.dataset.trainingId = training.id;
-    button.setAttribute("aria-pressed", String(training.id === selectedId));
+    button.setAttribute("aria-pressed", String(selected));
     button.addEventListener("click", () => void loadCalendar(training.id));
     return button;
   }
