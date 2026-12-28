@@ -1,0 +1,211 @@
+import { expect, test } from "@playwright/test";
+
+test("справочная страница доступна без JavaScript", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  try {
+    await page.goto("./");
+    await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+    await expect(page).toHaveTitle("Альпика — клуб скалолазания в Йошкар-Оле");
+    await expect(page.locator("meta[name=description]")).toHaveAttribute(
+      "content",
+      /скалолазания/,
+    );
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+      /Свои люди\s*на стене/,
+      "Найдите свою трассу",
+      "Что нужно для старта",
+      "Расписание тренировок",
+      "На стене и рядом",
+      "Частые вопросы",
+      "Клуб «Альпика»",
+    ]);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      /На стену.*За своим/,
+    );
+    await expect(page.locator("main img")).toHaveCount(9);
+    await expect(
+      page.locator('main img[alt=""], main img:not([alt])'),
+    ).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /684-21-93/ })).toHaveAttribute(
+      "href",
+      "tel:+79276842193",
+    );
+    await expect(
+      page
+        .getByRole("navigation", { name: "Соцсети и карта" })
+        .getByRole("link"),
+    ).toHaveCount(3);
+    await expect(
+      page.getByRole("link", { name: "Уточнить во ВКонтакте" }),
+    ).toHaveAttribute("href", "https://vk.ru/alpica");
+    const [photo] = await Promise.all([
+      page.waitForResponse((response) =>
+        response.headers()["content-type"]?.startsWith("image/jpeg") &&
+        response.request().isNavigationRequest(),
+      ),
+      page.getByRole("link", { name: /^Увеличить фото/ }).first().click(),
+    ]);
+    expect(photo.ok()).toBe(true);
+  } finally {
+    await page.close();
+  }
+});
+
+test("клавиатура открывает мобильную навигацию и ответы FAQ", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("./");
+
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "К содержанию" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+
+  const menu = page.locator('summary[aria-label="Меню"]');
+  await menu.focus();
+  await page.keyboard.press("Space");
+  const nav = page.getByRole("navigation", { name: "Мобильная навигация" });
+  await expect(nav).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(nav.getByRole("link", { name: "О клубе" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(nav).toBeHidden();
+  await expect(menu).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  const schedule = nav.getByRole("link", { name: "Расписание" });
+  await schedule.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#schedule$/);
+  await expect(nav).toBeHidden();
+  await expect(page.locator("#schedule")).toBeFocused();
+
+  const question = page.getByText("Можно прийти без опыта?", { exact: true });
+  await question.focus();
+  await expect(question).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByText("Да. Выберите тренировку для всех", { exact: false }),
+  ).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect(
+    page.getByText("Да. Выберите тренировку для всех", { exact: false }),
+  ).toBeHidden();
+});
+
+test("пять фотографий открываются с клавиатуры и возвращают фокус", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const photos = page.getByRole("link", { name: /^Увеличить фото/ });
+  await expect(photos).toHaveCount(5);
+
+  const dialog = page.getByRole("dialog", { name: "Фотография" });
+  for (const [index, photo] of (await photos.all()).entries()) {
+    await photo.focus();
+    await page.keyboard.press("Enter");
+    await expect(dialog).toBeVisible();
+    const image = dialog.getByRole("img");
+    await expect(image).toHaveAttribute(
+      "src",
+      new RegExp(`alpika-gallery-0${index + 2}[^/]*\\.jpg$`),
+    );
+    await expect(image).toHaveJSProperty("complete", true);
+    await expect
+      .poll(() =>
+        image.evaluate(
+          (img) => img instanceof HTMLImageElement && img.naturalWidth,
+        ),
+      )
+      .toBeGreaterThan(0);
+    const close = dialog.getByRole("button", { name: "Закрыть фотографию" });
+    await expect(close).toBeFocused();
+    await page.keyboard.press(index % 2 ? "Enter" : "Escape");
+    await expect(dialog).toBeHidden();
+    await expect(photo).toBeFocused();
+  }
+});
+
+test("карточка направления открывает нужное справочное расписание", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page
+    .getByRole("link", { name: "Детские занятия — к расписанию" })
+    .click();
+  await expect(page).toHaveURL(/#schedule$/);
+  const children = page.getByRole("button", { name: "Детские занятия" });
+  await expect(children).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("17:00", { exact: true })).toBeVisible();
+  await expect(page.getByText("18:30", { exact: true })).toBeHidden();
+
+  const everyone = page.getByRole("button", { name: "Тренировки для всех" });
+  await everyone.focus();
+  await page.keyboard.press("Space");
+  await expect(everyone).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("18:30", { exact: true })).toBeVisible();
+  await expect(page.getByText("17:00", { exact: true })).toBeHidden();
+});
+
+for (const width of [320, 390, 768, 940, 941, 1440]) {
+  test(`лендинг помещается в экран шириной ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto("./");
+    await page.evaluate(() => document.fonts.ready);
+    for (const image of await page.locator("main img").all()) {
+      await image.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() =>
+          image.evaluate(
+            (img) => img instanceof HTMLImageElement && img.naturalWidth,
+          ),
+        )
+        .toBeGreaterThan(0);
+    }
+    await expect(
+      page
+        .getByRole("link", { name: "Смотреть расписание", exact: true })
+        .first(),
+    ).toBeVisible();
+    const scrollWidth = await page.evaluate(
+      () => document.documentElement.scrollWidth,
+    );
+    expect(scrollWidth).toBeLessThanOrEqual(width);
+  });
+}
+
+test("блок галереи появляется при прокрутке", async ({ page }) => {
+  await page.goto("./");
+  const gallery = page.locator("#gallery");
+  await gallery.evaluate((section) => {
+    section.addEventListener(
+      "animationstart",
+      () => (section.dataset.animated = "true"),
+      { once: true },
+    );
+    section.scrollIntoView({ behavior: "instant" });
+  });
+  await expect(gallery).toHaveAttribute("data-animated", "true");
+});
+
+test("при уменьшенном движении содержимое видно сразу и фотографии не масштабируются", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+  const photo = page.getByRole("link", { name: /^Увеличить фото/ }).first();
+  await photo.hover();
+  await expect(photo.locator("img")).toHaveCSS("transform", "none");
+  const gallery = page.locator("#gallery");
+  await expect(gallery.getByRole("heading")).toBeInViewport();
+  expect(
+    await gallery.evaluate(
+      (section) => section.getAnimations({ subtree: true }).length,
+    ),
+  ).toBe(0);
+});

@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Клуб скалолазания «Альпика» в Йошкар-Оле. Детские занятия, тренировки для всех, первое посещение и расписание."
+    />
+    <meta name="theme-color" content="#293c28" />
+    <title>Альпика — клуб скалолазания в Йошкар-Оле</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./fonts.css" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">К содержанию</a>
+    <div id="top" tabindex="-1">
+      <header class="site-header">
+        <div class="shell header-inner">
+          <a class="brand" href="#top" aria-label="Альпика, в начало"
+            ><span class="mark" aria-hidden="true"></span
+            ><strong>Альпика</strong></a
+          >
+          <nav class="desktop-nav" aria-label="Основная навигация">
+            <a href="#about">О клубе</a><a href="#directions">Занятия</a
+            ><a href="#first">Первый визит</a> <a href="#schedule">Расписание</a
+            ><a href="#contacts">Контакты</a>
+          </nav>
+          <a class="header-cta" href="#schedule"
+            >На тренировку <span aria-hidden="true">↗</span></a
+          >
+          <details class="mobile-nav">
+            <summary aria-label="Меню"><span></span><span></span></summary>
+            <nav aria-label="Мобильная навигация">
+              <a href="#about">О клубе</a><a href="#directions">Занятия</a
+              ><a href="#first">Первый визит</a>
+              <a href="#schedule">Расписание</a><a href="#contacts">Контакты</a>
+            </nav>
+          </details>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <section class="hero hero-a" aria-labelledby="hero-title">
+          <img
+            class="hero-photo"
+            src="./assets/field.jpg"
+            fetchpriority="high"
+            alt="Скалолаз на стене с зацепами"
+          />
+          <div class="shell hero-copy">
+            <p class="eyebrow">Клуб скалолазания · Йошкар-Ола</p>
+            <h1 id="hero-title">На стену.<br /><em>За своим.</em></h1>
+            <p>
+              Скалолазание для детей и взрослых.<br />Выберите тренировку и
+              сделайте первый шаг.
+            </p>
+            <a class="button" href="#schedule"
+              >Смотреть расписание <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </section>
+        <section id="about" tabindex="-1" class="section about-a">
+          <div class="shell about-a-layout">
+            <div class="circle-photo">
+              <img
+                src="./assets/alpika-gym.jpg"
+                alt="Стена скалодрома с жёлтыми секциями и страховочными верёвками"
+                loading="lazy"
+              />
+            </div>
+            <div>
+              <p class="eyebrow">О клубе</p>
+              <h2>Свои люди<br />на стене</h2>
+              <p>
+                «Альпика» — клуб скалолазания в Йошкар-Оле. На скалодроме можно
+                попробовать себя на первых трассах, развивать технику и
+                тренироваться вместе. Есть занятия для детей и тренировки для
+                всех.
+              </p>
+              <a class="button outline" href="#directions"
+                >Выбрать занятие <span aria-hidden="true">↗</span></a
+              >
+            </div>
+          </div>
+        </section>
+        <section
+          id="directions"
+          tabindex="-1"
+          class="section directions-section"
+        >
+          <div class="shell">
+            <div class="section-heading">
+              <p class="eyebrow">Направления</p>
+              <h2>Найдите свою трассу</h2>
+            </div>
+            <div class="directions">
+              <article class="direction">
+                <a
+                  class="direction-image"
+                  href="#schedule"
+                  data-group-link="all"
+                  aria-label="Тренировки для всех — к расписанию"
+                  ><img
+                    src="./assets/alpika-adults.jpg"
+                    alt="Скалолазка на нависающей стене у окна"
+                    loading="lazy"
+                /></a>
+                <div>
+                  <h3>Тренировки для всех</h3>
+                  <p>
+                    Для тех, кто хочет впервые попробовать скалолазание или
+                    продолжить тренироваться.
+                  </p>
+                  <a class="text-link" href="#schedule" data-group-link="all"
+                    >Смотреть расписание <span aria-hidden="true">↗</span></a
+                  >
+                </div>
+              </article>
+              <article class="direction">
+                <a
+                  class="direction-image"
+                  href="#schedule"
+                  data-group-link="kids"
+                  aria-label="Детские занятия — к расписанию"
+                  ><img
+                    src="./assets/alpika-kids.jpg"
+                    alt="Дети и взрослые тренируются на скалодроме со страховкой"
+                    loading="lazy"
+                /></a>
+                <div>
+                  <h3>Детские занятия</h3>
+                  <p>
+                    Знакомство со скалолазанием, движение и координация на
+                    стене.
+                  </p>
+                  <a class="text-link" href="#schedule" data-group-link="kids"
+                    >Смотреть расписание <span aria-hidden="true">↗</span></a
+                  >
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+        <section id="first" tabindex="-1" class="section first-section">
+          <div class="shell">
+            <div class="section-heading">
+              <p class="eyebrow">Первое посещение</p>
+              <h2>Что нужно для старта</h2>
+            </div>
+            <ol class="steps">
+              <li>
+                <h3>Выберите занятие</h3>
+                <p>
+                  Посмотрите расписание для своей группы и уточните время у
+                  клуба.
+                </p>
+              </li>
+              <li>
+                <h3>Соберите вещи</h3>
+                <p>
+                  Возьмите удобную спортивную одежду и воду. Про обувь и
+                  снаряжение уточните
+                  <a class="source-link" href="https://vk.ru/alpica"
+                    >в группе клуба</a
+                  >.
+                </p>
+              </li>
+              <li>
+                <h3>Познакомьтесь со стеной</h3>
+                <p>
+                  Скажите на первой тренировке, что вы новичок, и начните с
+                  простой трассы.
+                </p>
+              </li>
+            </ol>
+          </div>
+        </section>
+        <section id="schedule" tabindex="-1" class="section schedule-section">
+          <div class="shell">
+            <div class="section-heading">
+              <p class="eyebrow">Расписание и стоимость</p>
+              <h2>Расписание тренировок</h2>
+            </div>
+            <div class="schedule-body">
+              <div class="calendar">
+                <div class="calendar-top">
+                  <div
+                    class="group-tabs"
+                    role="group"
+                    aria-label="Группа тренировок"
+                    hidden
+                  >
+                    <button
+                      type="button"
+                      aria-controls="schedule-all"
+                      aria-pressed="true"
+                    >
+                      Тренировки для всех
+                    </button>
+                    <button
+                      type="button"
+                      aria-controls="schedule-kids"
+                      aria-pressed="false"
+                    >
+                      Детские занятия
+                    </button>
+                  </div>
+                  <p class="calendar-period">Пример недельного расписания</p>
+                </div>
+                <div id="schedule-all" class="schedule-group">
+                  <h3>Тренировки для всех</h3>
+                  <dl class="schedule-times">
+                    <div>
+                      <dt>Понедельник, среда, пятница</dt>
+                      <dd><time>18:30</time></dd>
+                    </div>
+                    <div>
+                      <dt>Воскресенье</dt>
+                      <dd><time>11:30</time></dd>
+                    </div>
+                  </dl>
+                </div>
+                <div id="schedule-kids" class="schedule-group">
+                  <h3>Детские занятия</h3>
+                  <dl class="schedule-times">
+                    <div>
+                      <dt>Понедельник, среда</dt>
+                      <dd><time>17:00</time></dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+              <div class="schedule-note">
+                <h3>Расписание и стоимость</h3>
+                <p>
+                  Действующие часы тренировок и стоимость уточняйте в
+                  официальной группе клуба.
+                </p>
+                <a
+                  class="text-link"
+                  href="https://vk.ru/alpica"
+                  target="_blank"
+                  rel="noopener"
+                  >Уточнить во ВКонтакте <span aria-hidden="true">↗</span></a
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="gallery" tabindex="-1" class="section gallery-section">
+          <div class="shell">
+            <div class="section-heading">
+              <p class="eyebrow">Фотогалерея</p>
+              <h2>На стене и рядом</h2>
+              <p>Фотографии со скалодрома.</p>
+            </div>
+            <div class="gallery">
+              <a
+                href="./photos/alpika-gallery-02.jpg"
+                aria-label="Увеличить фото. Скалолаз держится за зацепы под нависающей стеной"
+                ><img
+                  src="/photos/alpika-gallery-02.jpg"
+                  alt="Скалолаз держится за зацепы под нависающей стеной"
+                  loading="lazy"
+                /><span aria-hidden="true">↗</span></a
+              ><a
+                href="./photos/alpika-gallery-03.jpg"
+                aria-label="Увеличить фото. Скалолаз висит вниз головой на нависании"
+                ><img
+                  src="/photos/alpika-gallery-03.jpg"
+                  alt="Скалолаз висит вниз головой на нависании"
+                  loading="lazy"
+                /><span aria-hidden="true">↗</span></a
+              ><a
+                href="./photos/alpika-gallery-04.jpg"
+                aria-label="Увеличить фото. Скалолаз тянется к зацепу на соседней плоскости"
+                ><img
+                  src="/photos/alpika-gallery-04.jpg"
+                  alt="Скалолаз тянется к зацепу на соседней плоскости"
+                  loading="lazy"
+                /><span aria-hidden="true">↗</span></a
+              ><a
+                href="./photos/alpika-gallery-05.jpg"
+                aria-label="Увеличить фото. Скалолазка в широком распоре между стенами"
+                ><img
+                  src="/photos/alpika-gallery-05.jpg"
+                  alt="Скалолазка в широком распоре между стенами"
+                  loading="lazy"
+                /><span aria-hidden="true">↗</span></a
+              ><a
+                href="./photos/alpika-gallery-06.jpg"
+                aria-label="Увеличить фото. Двое скалолазов у нависающей стены"
+                ><img
+                  src="/photos/alpika-gallery-06.jpg"
+                  alt="Двое скалолазов у нависающей стены"
+                  loading="lazy"
+                /><span aria-hidden="true">↗</span></a
+              >
+            </div>
+          </div>
+        </section>
+        <section id="faq" tabindex="-1" class="section faq-section">
+          <div class="shell faq">
+            <div class="section-heading"><h2>Частые вопросы</h2></div>
+            <div class="questions">
+              <details>
+                <summary>Можно прийти без опыта?</summary>
+                <p>
+                  Да. Выберите тренировку для всех и скажите на занятии, что вы
+                  впервые на скалодроме.
+                </p>
+              </details>
+              <details>
+                <summary>Как выбрать занятие для ребёнка?</summary>
+                <p>
+                  Посмотрите расписание детских занятий и уточните условия
+                  посещения
+                  <a class="source-link" href="https://vk.ru/alpica"
+                    >в группе клуба</a
+                  >.
+                </p>
+              </details>
+              <details>
+                <summary>
+                  Нужно ли заранее записываться для реального посещения?
+                </summary>
+                <p>
+                  В официальной группе клуб сообщает, что предварительная запись
+                  не нужна. Перед визитом проверьте условия
+                  <a class="source-link" href="https://vk.ru/alpica"
+                    >в группе клуба</a
+                  >.
+                </p>
+              </details>
+              <details>
+                <summary>Где узнать стоимость и условия по снаряжению?</summary>
+                <p>
+                  Актуальные цены и условия уточняйте
+                  <a class="source-link" href="https://vk.ru/alpica"
+                    >в группе клуба во ВКонтакте</a
+                  >.
+                </p>
+              </details>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer id="contacts" tabindex="-1" class="contacts">
+        <div class="shell">
+          <div class="contact-main">
+            <div>
+              <p class="eyebrow">Контакты</p>
+              <h2>Клуб «Альпика»</h2>
+              <p>
+                Йошкар-Ола, Республика Марий Эл<br />ул. Советская, 158а<br />Вход
+                со двора, второй этаж.
+              </p>
+            </div>
+            <a class="contact-phone" href="tel:+79276842193"
+              >+7 (927) 684-21-93</a
+            >
+          </div>
+          <div class="footer-end">
+            <div>
+              <a class="brand" href="#top"
+                ><span class="mark" aria-hidden="true"></span
+                ><strong>Альпика</strong></a
+              >
+              <nav class="contact-links" aria-label="Соцсети и карта">
+                <a
+                  href="https://vk.ru/alpica"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Группа ВКонтакте"
+                  title="ВКонтакте"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M13.1 18.5c-6.3 0-9.9-4.3-10.1-11.5h3.2c.2 5.3 2.5 7.5 4.3 8V7h3v4.6c1.8-.2 3.7-2.2 4.4-4.6h3c-.5 2.8-2.6 4.8-4 5.6 1.4.7 3.9 2.5 4.9 5.9h-3.3c-.7-2.2-2.4-3.9-5-4.1v4.1z"
+                    />
+                  </svg>
+                </a>
+                <a
+                  href="https://www.instagram.com/alpica_climbclub/"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Страница в Instagram"
+                  title="Instagram"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                  >
+                    <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" />
+                    <circle cx="12" cy="12" r="3.7" />
+                    <circle
+                      cx="17.3"
+                      cy="6.8"
+                      r="1"
+                      fill="currentColor"
+                      stroke="none"
+                    />
+                  </svg>
+                </a>
+                <a
+                  href="https://2gis.ru/yoshkarola/firm/70000001023336622/47.891601%2C56.629004"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Клуб на карте 2ГИС"
+                  title="2ГИС"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M19 10c0 4.5-7 11-7 11s-7-6.5-7-11a7 7 0 1 1 14 0Z"
+                    />
+                    <circle cx="12" cy="10" r="2.4" />
+                  </svg>
+                </a>
+              </nav>
+            </div>
+            <a href="#top">Наверх ↑</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <dialog id="photo-dialog" aria-label="Фотография">
+      <form method="dialog">
+        <button class="close" autofocus aria-label="Закрыть фотографию">
+          ×
+        </button>
+      </form>
+      <img alt="" />
+    </dialog>
+  </body>
+</html>
