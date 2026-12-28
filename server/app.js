@@ -3,6 +3,9 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { validateBookingFields } from "../booking-fields.js";
 import { annualHolidays, capacity, weeklySchedule } from "./calendar-settings.js";
+import { createAdmin } from "./admin.js";
+import { readTrainingId, trainingId } from "./training-id.js";
+import { readJsonBody } from "./json-body.js";
 
 const localDate = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Europe/Moscow",
@@ -15,16 +18,9 @@ const localTime = new Intl.DateTimeFormat("ru", {
   hourCycle: "h23",
 });
 
-/** @param {string} date @param {string} time @param {string} group */
-function trainingId(date, time, group) {
-  return `${date}T${time}-${group}`;
-}
-
 /** @param {import("express").Response} response @param {string} id */
 function confirmBooking(response, id) {
-  const [date, slot] = id.split("T");
-  const [time, group] = slot.split("-");
-  response.status(201).json({ status: "confirmed", training: { id, date, time, group } });
+  response.status(201).json({ status: "confirmed", training: readTrainingId(id) });
 }
 
 /** @param {{databasePath: string, now?: () => Date}} options */
@@ -122,6 +118,7 @@ export function createApp({ databasePath, now = () => new Date() }) {
   `);
 
   const app = express();
+  const admin = createAdmin(database, now);
   app.use("/api", (_request, response, next) => {
     response.set("Cache-Control", "no-store");
     next();
@@ -136,14 +133,6 @@ export function createApp({ databasePath, now = () => new Date() }) {
   });
 
   const bookingFailure = "Не удалось подтвердить запись. Попробуйте ещё раз.";
-  /** @type {import("express").ErrorRequestHandler} */
-  const rejectInvalidBody = (error, _request, response, _next) => {
-    if (error.status === 413) {
-      response.status(413).json({ message: "Данные формы превышают допустимый размер." });
-    } else {
-      response.status(400).json({ message: "Не удалось прочитать данные формы." });
-    }
-  };
   /** @type {import("express").RequestHandler} */
   const createBooking = (request, response) => {
     const input = request.body ?? {};
@@ -201,7 +190,9 @@ export function createApp({ databasePath, now = () => new Date() }) {
       response.status(500).json({ message: bookingFailure });
     }
   };
-  app.post("/api/bookings", express.json({ limit: "8kb" }), createBooking, rejectInvalidBody);
+  app.post("/api/bookings", readJsonBody, createBooking);
+  app.use("/api/admin", admin.api);
+  app.get(["/admin", "/admin/login", "/admin/register", "/admin.html"], admin.page, admin.onError);
   app.use(express.static(fileURLToPath(new URL("../dist-local/", import.meta.url))));
   return { app, close: () => database.close() };
 }

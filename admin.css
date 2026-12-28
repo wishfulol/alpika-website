@@ -1,0 +1,161 @@
+.admin-page [hidden] {
+  display: none;
+}
+.admin-page .site-header {
+  border-bottom: 1px solid var(--line);
+}
+.admin-page .header-inner {
+  flex-wrap: wrap;
+  column-gap: 14px;
+  row-gap: 4px;
+}
+.admin-auth {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  margin-block: clamp(32px, 7vw, 105px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.admin-cover {
+  background: #344b31 url("./assets/alpika-gym.jpg") center / cover no-repeat;
+  filter: grayscale(1);
+}
+.admin-auth-content {
+  padding: clamp(20px, 4vw, 58px);
+}
+.admin-page h1 {
+  font-size: clamp(1.38rem, 3.2vw, 2.85rem);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+.admin-intro {
+  color: var(--muted);
+  margin-top: 12px;
+}
+.admin-auth form {
+  margin-top: 26px;
+  display: grid;
+  gap: 7px;
+}
+.admin-auth label {
+  font-weight: 680;
+}
+.admin-auth input {
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border: 1px solid #a49881;
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.admin-auth input[aria-invalid="true"] {
+  border-color: #9c2c16;
+}
+.admin-hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin: -10px 0 2px;
+}
+.admin-error {
+  color: #9c2c16;
+}
+.admin-error:empty {
+  margin: 0;
+}
+.admin-auth .button {
+  margin-top: 4px;
+  justify-self: start;
+}
+.admin-page .button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.admin-banner {
+  padding-block: clamp(32px, 6vw, 84px);
+  color: var(--panel);
+  background: #263d2b;
+}
+.admin-banner .shell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 22px;
+}
+.admin-banner .eyebrow {
+  color: #ffb389;
+}
+.admin-records {
+  margin-block: clamp(26px, 5vw, 64px);
+}
+.admin-records > p {
+  margin-bottom: 16px;
+}
+#records {
+  display: grid;
+  gap: 14px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.admin-record {
+  padding: clamp(16px, 2.5vw, 30px);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid #344b31;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.record-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-bottom: 14px;
+}
+.record-heading p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: var(--muted);
+}
+.record-status {
+  padding: 4px 9px;
+  color: #263d2b;
+  background: #e4ecdf;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: 680;
+}
+.record-status.cancelled {
+  color: var(--ink);
+  background: #efe7d5;
+}
+.admin-record dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px 22px;
+}
+.admin-record dt {
+  margin-bottom: 3px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.admin-record dd {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .admin-auth {
+    grid-template-columns: 1fr;
+  }
+  .admin-cover {
+    height: clamp(105px, 25vw, 175px);
+    background-position: center 42%;
+  }
+}
