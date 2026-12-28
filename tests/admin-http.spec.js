@@ -38,7 +38,7 @@ test("одновременная регистрация создаёт одну 
   }
 });
 
-test("оба идентификатора дают доступ к сохранённым записям, просроченная cookie отклоняется", async ({
+test("оба идентификатора дают доступ к учебным записям, просроченная cookie отклоняется", async ({
   request,
 }) => {
   let time = new Date("2026-12-28T13:00:00Z");
@@ -73,7 +73,10 @@ test("оба идентификатора дают доступ к сохран�
 
     expect((await login("ADMIN@example.test")).status()).toBe(204);
     expect(await (await request.get(bookings)).json()).toEqual({ bookings: [{
-      ...booking,
+      participant: booking.participant,
+      email: booking.email,
+      phone: booking.phone,
+      training: { id: trainingId, date: "2026-12-28", time: "17:00", group: "kids" },
       status: "confirmed",
     }] });
     const byPhone = await login("8 900 000-00-05");

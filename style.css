@@ -580,7 +580,8 @@ footer[id] {
   margin-top: 12px;
   color: #e3ebe2;
 }
-.contact-phone {
+.contact-phone,
+.contact-link {
   justify-self: end;
   align-self: end;
   display: inline-flex;

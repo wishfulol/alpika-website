@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { startLocalApp } from "./local-app.js";
 
 for (const width of [360, 1280]) {
-  test(`регистрация, вход, просмотр записей и выход при ширине ${width}px`, async ({ page, request }) => {
+  test(`регистрация, вход, просмотр учебных записей и выход при ширине ${width}px`, async ({ page, request }) => {
     const local = await startLocalApp(() => new Date("2026-12-28T13:00:00Z"));
     const password = "учебный пароль администратора";
     try {

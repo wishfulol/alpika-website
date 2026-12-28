@@ -1,4 +1,5 @@
-/** @typedef {{trainingId: string, participant: string | null, phone: string | null, email: string | null, status: "confirmed" | "cancelled"}} Booking */
+/** @typedef {{id: string, date: string | null, time: string | null, group: "all" | "kids" | null}} Training */
+/** @typedef {{training: Training, participant: string | null, phone: string | null, email: string | null, status: "confirmed" | "cancelled"}} Booking */
 
 const networkError = "Не удалось связаться с сервером. Попробуйте ещё раз.";
 const dateFormat = new Intl.DateTimeFormat("ru", {
@@ -49,27 +50,27 @@ function mountForm(form, registering) {
 }
 
 /** @param {Booking} booking */
-function bookingCard({ trainingId, participant, phone, email, status }) {
-  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})-(kids|all)$/.exec(trainingId);
+function bookingCard({ training, participant, phone, email, status }) {
   const card = document.createElement("li");
   card.className = "admin-record";
   const heading = document.createElement("div");
   heading.className = "record-heading";
-  const training = document.createElement("div");
+  const slot = document.createElement("div");
   const group = document.createElement("h3");
-  group.textContent = match?.[3] === "kids" ? "Детские занятия" : "Тренировка для всех";
+  group.textContent = training.group === "kids" ? "Детские занятия"
+    : training.group === "all" ? "Тренировки для всех" : "Тренировка";
   const when = document.createElement("p");
   const date = document.createElement("span");
   const time = document.createElement("span");
-  const parsedDate = new Date(`${match?.[1]}T00:00:00Z`);
-  date.textContent = Number.isFinite(parsedDate.getTime()) ? dateFormat.format(parsedDate) : trainingId;
-  time.textContent = match?.[2] ?? "";
+  const parsedDate = new Date(`${training.date}T00:00:00Z`);
+  date.textContent = Number.isFinite(parsedDate.getTime()) ? dateFormat.format(parsedDate) : training.id;
+  time.textContent = training.time ?? "";
   when.append(date, time);
-  training.append(group, when);
+  slot.append(group, when);
   const badge = document.createElement("span");
   badge.className = status === "cancelled" ? "record-status cancelled" : "record-status";
   badge.textContent = status === "cancelled" ? "Отменена" : "Подтверждена";
-  heading.append(training, badge);
+  heading.append(slot, badge);
   const details = document.createElement("dl");
   for (const [label, value] of [["Участник", participant], ["Телефон", phone], ["Электронная почта", email]]) {
     const item = document.createElement("div");

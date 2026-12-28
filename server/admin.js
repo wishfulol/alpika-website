@@ -1,7 +1,9 @@
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import express from "express";
-import { validateContactFields } from "../booking-fields.js";
+import { phoneError, validateContactFields } from "../booking-fields.js";
+import { readTrainingId } from "./training-id.js";
+import { readJsonBody } from "./json-body.js";
 
 const passwordOptions = { N: 2 ** 15, r: 8, p: 3, maxmem: 64 * 1024 * 1024 };
 const adminHtml = fileURLToPath(new URL("../dist-local/admin.html", import.meta.url));
@@ -48,12 +50,14 @@ export function createAdmin(database, now) {
   const setupClosed = "Учётная запись администратора уже создана.";
   const sessionLifetime = 8 * 60 * 60 * 1000;
   const cookieName = "alpika_admin";
+  const tokenBytes = 32;
+  const sessionCookie = new RegExp(`(?:^|;\\s*)${cookieName}=([a-f0-9]{${tokenBytes * 2}})(?=;|$)`);
   /** @type {Map<string, number>} */
   const sessions = new Map();
 
   /** @param {import("express").Request} request */
   function sessionToken(request) {
-    return /(?:^|;\s*)alpika_admin=([a-f0-9]{64})(?=;|$)/.exec(request.get("Cookie") ?? "")?.[1] ?? "";
+    return sessionCookie.exec(request.get("Cookie") ?? "")?.[1] ?? "";
   }
 
   /** @param {import("express").Request} request */
@@ -82,9 +86,7 @@ export function createAdmin(database, now) {
     }
     next();
   });
-  const json = express.json({ limit: "8kb" });
-
-  api.post("/register", json, async (request, response) => {
+  api.post("/register", readJsonBody, async (request, response) => {
     if (findAdmin.get()) {
       response.status(409).json({ message: setupClosed });
       return;
@@ -116,23 +118,26 @@ export function createAdmin(database, now) {
     else response.status(401).json({ message: "Войдите в панель администратора." });
   };
   api.get("/bookings", requireSession, (_request, response) => {
-    response.json({ bookings: listBookings.all() });
+    const bookings = listBookings.all().map(({ trainingId, ...booking }) => ({
+      ...booking,
+      training: readTrainingId(String(trainingId)),
+    }));
+    response.json({ bookings });
   });
   api.post("/logout", requireSession, (request, response) => {
     sessions.delete(sessionToken(request));
     response.clearCookie(cookieName, cookieOptions(request)).sendStatus(204);
   });
 
-  api.post("/login", json, async (request, response) => {
+  api.post("/login", readJsonBody, async (request, response) => {
     const { identifier, password } = request.body ?? {};
     const validInput = typeof identifier === "string" && identifier.length <= 254 &&
       typeof password === "string" && password.length <= 128;
     const admin = validInput ? findAdmin.get() : undefined;
     if (admin && admin.salt instanceof Uint8Array && admin.password_hash instanceof Uint8Array) {
       const id = identifier.trim();
-      const { errors } = validateContactFields({ phone: id });
       const matchesIdentifier = id.toLowerCase() === admin.email ||
-        (!errors.phone && normalizePhone(id) === admin.phone);
+        (!phoneError(id) && normalizePhone(id) === admin.phone);
       const hash = await hashPassword(password, admin.salt);
       if (timingSafeEqual(hash, admin.password_hash) && matchesIdentifier) {
         const time = now().getTime();
@@ -140,7 +145,7 @@ export function createAdmin(database, now) {
           if (expiry <= time) sessions.delete(token);
         }
         sessions.delete(sessionToken(request));
-        const token = randomBytes(32).toString("hex");
+        const token = randomBytes(tokenBytes).toString("hex");
         sessions.set(token, time + sessionLifetime);
         response.cookie(cookieName, token, { ...cookieOptions(request), maxAge: sessionLifetime }).sendStatus(204);
         return;
@@ -149,17 +154,15 @@ export function createAdmin(database, now) {
     response.status(401).json({ message: loginError });
   });
 
-  api.use(/** @type {import("express").ErrorRequestHandler} */ ((error, _request, response, _next) => {
-    if (error.type === "entity.too.large" || error.type === "entity.parse.failed") {
-      const message = error.type === "entity.too.large"
-        ? "Данные формы превышают допустимый размер."
-        : "Не удалось прочитать данные формы.";
-      response.status(error.status).json({ message });
-      return;
-    }
+  /** @type {import("express").ErrorRequestHandler} */
+  const onError = (_error, request, response, _next) => {
     console.error("Не удалось выполнить операцию администратора.");
-    response.status(500).json({ message: "Не удалось выполнить операцию. Попробуйте ещё раз." });
-  }));
+    const message = "Не удалось выполнить операцию. Попробуйте ещё раз.";
+    if (response.headersSent) response.destroy();
+    else if (request.baseUrl === "/api/admin") response.status(500).json({ message });
+    else response.status(500).type("text").send(message);
+  };
+  api.use(onError);
 
   /** @type {import("express").RequestHandler} */
   const page = (request, response) => {
@@ -176,5 +179,5 @@ export function createAdmin(database, now) {
     });
     response.sendFile(adminHtml);
   };
-  return { api, page };
+  return { api, page, onError };
 }

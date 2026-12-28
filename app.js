@@ -75,7 +75,7 @@ if (groupTabs && initialPanel) {
 
 if (import.meta.env.MODE === "calendar") {
   const adminLink = document.createElement("a");
-  adminLink.className = "contact-phone";
+  adminLink.className = "contact-link";
   adminLink.href = "/admin";
   adminLink.textContent = "Панель администратора";
   document.querySelector(".footer-end")?.append(adminLink);

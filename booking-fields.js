@@ -17,20 +17,25 @@ function isEmailAddress(email) {
     labels.length > 1 && labels.every((label) => allowedDomainLabel.test(label));
 }
 
+/** @param {string} phone */
+export function phoneError(phone) {
+  if (!phone) return "Укажите телефон.";
+  if (phone.length > bookingFieldLimits.phone ||
+      !/^\+?(?:\d+[ -]?)?(?:\(\d+\)[ -]?)?\d+(?:[ -]\d+)*$/.test(phone) ||
+      !/^\d{10,15}$/.test(phone.replace(/\D/g, ""))) {
+    return "Введите телефон из 10–15 цифр, например +7 (900) 000-00-01.";
+  }
+  return "";
+}
+
 /** @param {{ phone?: unknown, email?: unknown }} input */
 export function validateContactFields(input) {
   const phone = text(input.phone);
   const email = text(input.email);
   /** @type {{ phone?: string, email?: string }} */
   const errors = {};
-
-  if (!phone) errors.phone = "Укажите телефон.";
-  else if (phone.length > bookingFieldLimits.phone ||
-      !/^\+?(?:\d+[ -]?)?(?:\(\d+\)[ -]?)?\d+(?:[ -]\d+)*$/.test(phone) ||
-      !/^\d{10,15}$/.test(phone.replace(/\D/g, ""))) {
-    errors.phone = "Введите телефон из 10–15 цифр, например +7 (900) 000-00-01.";
-  }
-
+  const invalidPhone = phoneError(phone);
+  if (invalidPhone) errors.phone = invalidPhone;
   if (!email) errors.email = "Укажите электронную почту.";
   else if (email.length > bookingFieldLimits.email || !isEmailAddress(email)) {
     errors.email = `Введите адрес в формате name@example.ru, до ${bookingFieldLimits.email} символов.`;
