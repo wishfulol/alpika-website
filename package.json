@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build --base ./",
-    "build:local": "vite build --base ./ --mode calendar --outDir dist-local",
+    "build": "vite build",
+    "build:local": "vite build --mode calendar",
     "start": "node server/start.js",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --project jsconfig.json --noEmit",

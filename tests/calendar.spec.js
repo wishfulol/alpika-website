@@ -51,7 +51,7 @@ test("посетитель выбирает тренировку с местам
   }
 });
 
-test("после сбоя календарь можно загрузить повторно и увидеть пустое состояние", async ({
+test("после сбоя календарь записей можно загрузить повторно и увидеть пустое состояние", async ({
   page,
 }) => {
   const local = await startLocalApp(() => new Date("2026-12-28T14:00:00Z"));
@@ -62,9 +62,10 @@ test("после сбоя календарь можно загрузить по�
     await expect(retry).toBeVisible();
     await expect(page.getByRole("status")).toContainText("Не удалось загрузить календарь");
 
-    await page.route("**/api/calendar", (route) => route.fulfill({
-      json: { from: "2026-12-28", through: "2027-01-10", capacity: 8, trainings: [] },
-    }));
+    await page.route("**/api/calendar", async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ json: { ...await response.json(), trainings: [] } });
+    });
     await retry.focus();
     await page.keyboard.press("Enter");
     await expect(page.getByText("На ближайшие 14 дней тренировок этой группы нет.", {
@@ -91,6 +92,58 @@ test("тренировка, начавшаяся после загрузки с�
     await expect(training).toBeDisabled();
     await expect(training).toHaveAttribute("aria-pressed", "false");
     await expect(page.getByRole("status")).toContainText("Тренировка недоступна");
+  } finally {
+    await local.stop();
+  }
+});
+
+test("при быстрой смене выбора остаётся последняя тренировка", async ({ page }) => {
+  const local = await startLocalApp(() => new Date("2026-12-28T15:00:00Z"));
+  try {
+    await page.goto(local.url);
+    const first = page.getByRole("button", { name: /Выбрать.*28 декабря.*18:30/ });
+    const second = page.getByRole("button", { name: /Выбрать.*30 декабря.*18:30/ });
+    await expect(first).toBeEnabled();
+
+    // Удерживаем первую проверку доступности, пока посетитель меняет выбор.
+    let release = () => {};
+    const blocked = new Promise((resolve) => {
+      release = () => resolve(undefined);
+    });
+    await page.route("**/api/calendar", async (route) => {
+      await blocked;
+      await route.continue().catch(() => undefined);
+    }, { times: 1 });
+    const firstRequest = page.waitForRequest("**/api/calendar");
+    try {
+      await first.click();
+      await firstRequest;
+      await second.click();
+      await expect(second).toHaveAttribute("aria-pressed", "true");
+      await expect(first).toHaveAttribute("aria-pressed", "false");
+    } finally {
+      release();
+    }
+  } finally {
+    await local.stop();
+  }
+});
+
+test("при переключении групп календарь обновляет доступность выбранной тренировки", async ({
+  page,
+}) => {
+  let time = "2026-12-28T15:29:59Z";
+  const local = await startLocalApp(() => new Date(time));
+  try {
+    await page.goto(local.url);
+    const training = page.getByRole("button", { name: /Выбрать.*28 декабря.*18:30/ });
+    await training.click();
+    await expect(training).toHaveAttribute("aria-pressed", "true");
+    time = "2026-12-28T15:30:00Z";
+    await page.getByRole("button", { name: "Детские занятия", exact: true }).click();
+    await page.getByRole("button", { name: "Тренировки для всех", exact: true }).click();
+    await expect(training).toBeDisabled();
+    await expect(training).toHaveAttribute("aria-pressed", "false");
   } finally {
     await local.stop();
   }

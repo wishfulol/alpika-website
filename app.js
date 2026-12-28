@@ -40,13 +40,18 @@ const scheduleGroups = [
   return panel ? [{ button, panel }] : [];
 });
 
+/** @type {(() => void) | undefined} */
+let refreshCalendar;
+
 /** @param {HTMLElement} selectedPanel */
 function showScheduleGroup(selectedPanel) {
+  const changed = selectedPanel.hidden;
   for (const { button, panel } of scheduleGroups) {
     const active = panel === selectedPanel;
     panel.hidden = !active;
     button.setAttribute("aria-pressed", String(active));
   }
+  if (changed) refreshCalendar?.();
 }
 
 const initialPanel = scheduleGroups[0]?.panel;
@@ -72,7 +77,7 @@ if (import.meta.env.MODE === "calendar" && scheduleGroups.length) {
   const period = document.querySelector(".schedule-period");
   if (period) {
     import("./calendar.js").then(({ mountCalendar }) => {
-      mountCalendar(scheduleGroups, period);
+      refreshCalendar = mountCalendar(scheduleGroups, period);
     });
   }
 }

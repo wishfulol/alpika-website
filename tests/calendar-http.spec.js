@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { startLocalApp } from "./local-app.js";
 
-test("календарь обеих групп охватывает 14 дней по времени Йошкар-Олы", async ({
+test("календарь записей обеих групп охватывает 14 дней по времени Йошкар-Олы", async ({
   request,
 }) => {
   let time = "2026-12-27T20:59:59Z";

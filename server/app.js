@@ -26,6 +26,8 @@ export function createApp({ databasePath, now = () => new Date() }) {
     CREATE INDEX IF NOT EXISTS bookings_confirmed_by_training
       ON bookings (training_id) WHERE status = 'confirmed';
   `);
+  // Идентификаторы начинаются с ISO-даты тренировки, поэтому диапазон
+  // идентификаторов включает записи только за эти календарные дни.
   const countBookings = database.prepare(`
     SELECT training_id, COUNT(*) AS occupied
     FROM bookings
@@ -73,7 +75,13 @@ export function createApp({ databasePath, now = () => new Date() }) {
             };
           });
       });
-      response.json({ from, through: dates[13].date, capacity, trainings });
+      response.json({
+        from,
+        through: dates[13].date,
+        capacity,
+        weeklySchedule,
+        trainings,
+      });
     } catch (error) {
       console.error("Не удалось загрузить календарь", error);
       response.status(500).json({ message: "Не удалось загрузить календарь." });
