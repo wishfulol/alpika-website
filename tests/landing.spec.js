@@ -42,11 +42,15 @@ test("справочная страница доступна без JavaScript",
       page.getByRole("link", { name: "Уточнить во ВКонтакте" }),
     ).toHaveAttribute("href", "https://vk.ru/alpica");
     const [photo] = await Promise.all([
-      page.waitForResponse((response) =>
-        response.headers()["content-type"]?.startsWith("image/jpeg") &&
-        response.request().isNavigationRequest(),
+      page.waitForResponse(
+        (response) =>
+          response.headers()["content-type"]?.startsWith("image/jpeg") &&
+          response.request().isNavigationRequest(),
       ),
-      page.getByRole("link", { name: /^Увеличить фото/ }).first().click(),
+      page
+        .getByRole("link", { name: /^Увеличить фото/ })
+        .first()
+        .click(),
     ]);
     expect(photo.ok()).toBe(true);
   } finally {
@@ -151,7 +155,7 @@ test("карточка направления открывает нужное с
   await expect(page.getByText("17:00", { exact: true })).toBeHidden();
 });
 
-for (const width of [320, 390, 768, 940, 941, 1440]) {
+for (const width of [280, 320, 390, 768, 940, 941, 1440]) {
   test(`лендинг помещается в экран шириной ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
     await page.goto("./");
@@ -177,6 +181,24 @@ for (const width of [320, 390, 768, 940, 941, 1440]) {
     expect(scrollWidth).toBeLessThanOrEqual(width);
   });
 }
+
+test("кнопка расписания видна на первом экране при небольшой высоте", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.evaluate(() => document.fonts.ready);
+  const cta = page
+    .getByRole("link", { name: "Смотреть расписание", exact: true })
+    .first();
+  for (const [width, height] of [
+    [568, 320],
+    [844, 390],
+    [390, 400],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(cta).toBeInViewport({ ratio: 1 });
+  }
+});
 
 test("блок галереи появляется при прокрутке", async ({ page }) => {
   await page.goto("./");

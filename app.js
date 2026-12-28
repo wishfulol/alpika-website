@@ -29,35 +29,39 @@ if (mobileMenu && menuToggle) {
 }
 
 const groupTabs = document.querySelector(".group-tabs");
-const scheduleGroups = [...document.querySelectorAll(".group-tabs button")].map(
-  (button) => ({
-    button,
-    panel: document.getElementById(button.getAttribute("aria-controls") ?? ""),
-  }),
-);
+const scheduleGroups = [
+  ...document.querySelectorAll(".group-tabs button"),
+].flatMap((button) => {
+  const panel = document.getElementById(
+    button.getAttribute("aria-controls") ?? "",
+  );
+  return panel ? [{ button, panel }] : [];
+});
 
-/** @param {string} groupId */
-function showScheduleGroup(groupId) {
+/** @param {HTMLElement} selectedPanel */
+function showScheduleGroup(selectedPanel) {
   for (const { button, panel } of scheduleGroups) {
-    if (!panel) continue;
-    const active = panel.id === groupId;
+    const active = panel === selectedPanel;
     panel.hidden = !active;
     button.setAttribute("aria-pressed", String(active));
   }
 }
 
-if (groupTabs) {
-  showScheduleGroup("schedule-all");
+const initialPanel = scheduleGroups[0]?.panel;
+if (groupTabs && initialPanel) {
+  showScheduleGroup(initialPanel);
   groupTabs.removeAttribute("hidden");
 
   for (const { button, panel } of scheduleGroups) {
-    if (panel)
-      button.addEventListener("click", () => showScheduleGroup(panel.id));
+    button.addEventListener("click", () => showScheduleGroup(panel));
   }
 
-  document.querySelectorAll("[data-group-link]").forEach((link) => {
-    link.addEventListener("click", () => {
-      showScheduleGroup("schedule-" + link.getAttribute("data-group-link"));
+  document.querySelectorAll("[data-schedule-group]").forEach((card) => {
+    const panelId = card.getAttribute("data-schedule-group");
+    const group = scheduleGroups.find(({ panel }) => panel.id === panelId);
+    if (!group) return;
+    card.querySelectorAll('a[href="#schedule"]').forEach((link) => {
+      link.addEventListener("click", () => showScheduleGroup(group.panel));
     });
   });
 }
@@ -112,11 +116,26 @@ if (
 }
 
 if ("IntersectionObserver" in window) {
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
   const sectionObserver = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      entry.target.classList.add("section-entered");
-      sectionObserver.unobserve(entry.target);
+      const block = entry.target;
+      sectionObserver.unobserve(block);
+      if (reducedMotion.matches || block.matches(":focus-within")) continue;
+
+      block.classList.add("section-entered");
+      const animationListeners = new AbortController();
+      const finish = () => {
+        block.classList.remove("section-entered");
+        animationListeners.abort();
+      };
+      for (const event of ["animationend", "animationcancel", "focusin"]) {
+        block.addEventListener(event, finish, {
+          signal: animationListeners.signal,
+        });
+      }
     }
   });
 
