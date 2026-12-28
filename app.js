@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+
 const mobileMenu = document.querySelector(".mobile-nav");
 const menuToggle = mobileMenu?.querySelector("summary");
 
@@ -38,13 +40,18 @@ const scheduleGroups = [
   return panel ? [{ button, panel }] : [];
 });
 
+/** @type {(() => void) | undefined} */
+let refreshCalendar;
+
 /** @param {HTMLElement} selectedPanel */
 function showScheduleGroup(selectedPanel) {
+  const changed = selectedPanel.hidden;
   for (const { button, panel } of scheduleGroups) {
     const active = panel === selectedPanel;
     panel.hidden = !active;
     button.setAttribute("aria-pressed", String(active));
   }
+  if (changed) refreshCalendar?.();
 }
 
 const initialPanel = scheduleGroups[0]?.panel;
@@ -64,6 +71,15 @@ if (groupTabs && initialPanel) {
       link.addEventListener("click", () => showScheduleGroup(group.panel));
     });
   });
+}
+
+if (import.meta.env.MODE === "calendar" && scheduleGroups.length) {
+  const period = document.querySelector(".schedule-period");
+  if (period) {
+    import("./calendar.js").then(({ mountCalendar }) => {
+      refreshCalendar = mountCalendar(scheduleGroups, period);
+    });
+  }
 }
 
 const photoDialog = document.getElementById("photo-dialog");

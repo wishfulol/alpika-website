@@ -12,7 +12,7 @@ export default defineConfig({
     channel: process.env.ALPIKA_BROWSER || undefined,
   },
   webServer: {
-    command: `${vite} build --base ./ && ${vite} preview --host 127.0.0.1 --port ${port} --strictPort --base ${basePath}`,
+    command: `${vite} build && ${vite} build --mode calendar && ${vite} preview --host 127.0.0.1 --port ${port} --strictPort --base ${basePath}`,
     url: baseURL,
   },
 });

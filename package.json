@@ -4,15 +4,21 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build --base ./",
+    "build": "vite build",
+    "build:local": "vite build --mode calendar",
+    "start": "node server/start.js",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --project jsconfig.json --noEmit",
     "test": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@types/express": "^5.0.6",
     "@types/node": "^24.19.5",
     "typescript": "^7.1.2",
     "vite": "7.3.8"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
   }
 }

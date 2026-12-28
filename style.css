@@ -428,6 +428,70 @@ footer[id] {
 .schedule-times dd {
   font-weight: 750;
 }
+.calendar-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.calendar-status:not(:empty),
+.calendar-empty {
+  color: var(--muted);
+  margin-block: 0 14px;
+}
+.calendar-reference {
+  color: var(--muted);
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.calendar-reference summary {
+  cursor: pointer;
+}
+.training {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: clamp(8px, 2vw, 22px);
+  border-top: 1px solid var(--line);
+  padding-block: 14px;
+}
+.training-date {
+  font-weight: 750;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.training-info p {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+.training-button {
+  min-height: 42px;
+  padding: 8px 13px;
+}
+.training-button[aria-pressed="true"] {
+  background: #344b31;
+  border-color: #344b31;
+}
+.training-button:disabled {
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--line);
+  cursor: default;
+  box-shadow: none;
+}
+#schedule .button[hidden] {
+  display: none;
+}
+@media (max-width: 490px) {
+  .training {
+    grid-template-columns: minmax(0, 0.65fr) minmax(0, 1fr);
+  }
+  .training-button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
 .source-link {
   color: inherit;
   text-decoration: underline;
