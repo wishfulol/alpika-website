@@ -8,23 +8,39 @@ import { createApp } from "../server/app.js";
 export async function startLocalApp(now) {
   const directory = await mkdtemp(join(tmpdir(), "alpika-test-"));
   const databasePath = join(directory, "alpika.sqlite");
-  const { app, close } = createApp({ databasePath, now });
-  const server = app.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  const address = server.address();
-  if (!address || typeof address === "string") {
-    throw new Error("Expected a TCP address");
+  async function listen() {
+    const { app, close } = createApp({ databasePath, now });
+    const server = app.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const address = server.address();
+    if (!address || typeof address === "string") {
+      throw new Error("Expected a TCP address");
+    }
+    return {
+      url: `http://127.0.0.1:${address.port}`,
+      async stop() {
+        try {
+          await new Promise((resolve, reject) =>
+            server.close((error) => (error ? reject(error) : resolve(undefined))),
+          );
+        } finally {
+          close();
+        }
+      },
+    };
   }
+  let running = await listen();
   return {
-    url: `http://127.0.0.1:${address.port}`,
+    get url() { return running.url; },
     databasePath,
+    async restart() {
+      await running.stop();
+      running = await listen();
+    },
     async stop() {
       try {
-        await new Promise((resolve, reject) =>
-          server.close((error) => (error ? reject(error) : resolve(undefined))),
-        );
+        await running.stop();
       } finally {
-        close();
         await rm(directory, { recursive: true, force: true });
       }
     },

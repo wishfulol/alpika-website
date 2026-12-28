@@ -1,5 +1,19 @@
 import { expect, test } from "@playwright/test";
 
+test("публичная сборка показывает справочное расписание без формы и запросов к API", async ({ page }) => {
+  /** @type {string[]} */
+  const apiRequests = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.includes("/api/")) apiRequests.push(request.url());
+  });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Детские занятия", exact: true }).click();
+  await expect(page.getByText("Понедельник, среда", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Выбрать/ })).toHaveCount(0);
+  await expect(page.locator(".booking-dialog")).toHaveCount(0);
+  expect(apiRequests).toEqual([]);
+});
+
 test("справочная страница доступна без JavaScript", async ({
   browser,
   baseURL,

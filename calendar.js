@@ -1,3 +1,5 @@
+import { mountBookingDialog } from "./booking-dialog.js";
+
 /** @typedef {{id: string, date: string, time: string, group: "all" | "kids", started: boolean, freeSeats: number}} Training */
 /** @typedef {{weekday: number, time: string, group: Training["group"]}} WeeklySlot */
 /** @typedef {{from: string, through: string, capacity: number, weeklySchedule: WeeklySlot[], trainings: Training[]}} Calendar */
@@ -76,22 +78,40 @@ export function mountCalendar(groups, period) {
   let loaded = false;
   /** @type {string | undefined} */
   let selectedId;
+  const openBooking = mountBookingDialog({
+    refresh() {
+      selectedId = undefined;
+      void loadCalendar();
+    },
+    restoreFocus(id) {
+      const active = panels.find(({ panel }) => !panel.hidden);
+      const button = active?.list.querySelector(`button[data-training-id="${CSS.escape(id)}"]:enabled`);
+      if (button instanceof HTMLElement) button.focus();
+      else if (!retry.hidden) retry.focus();
+      else {
+        const groupButton = groups.find(({ panel }) => !panel.hidden)?.button;
+        if (groupButton instanceof HTMLElement) groupButton.focus();
+      }
+    },
+  });
+
+  /** @param {HTMLButtonElement} button @param {boolean} selected */
+  function showSelection(button, selected) {
+    const label = selected ? "Выбрано" : "Выбрать";
+    button.textContent = label;
+    button.setAttribute("aria-label", `${label}: ${button.dataset.trainingLabel}`);
+    button.setAttribute("aria-pressed", String(selected));
+  }
 
   /** @param {Training} training @param {string} groupName */
   function trainingButton(training, groupName) {
-    const selected = training.id === selectedId;
-    const label = selected ? "Выбрано" : "Выбрать";
     const button = document.createElement("button");
     button.className = "button training-button";
     button.type = "button";
-    button.textContent = label;
-    button.setAttribute(
-      "aria-label",
-      `${label}: ${groupName}, ${fullDate.format(calendarDate(training.date))}, ${training.time}`,
-    );
     button.disabled = !isSelectable(training);
     button.dataset.trainingId = training.id;
-    button.setAttribute("aria-pressed", String(selected));
+    button.dataset.trainingLabel = `${groupName}, ${fullDate.format(calendarDate(training.date))}, ${training.time}`;
+    showSelection(button, training.id === selectedId);
     button.addEventListener("click", () => void loadCalendar(training.id));
     return button;
   }
@@ -158,7 +178,9 @@ export function mountCalendar(groups, period) {
     const { signal } = loadController;
     if (!loaded) status.textContent = "Загружаем тренировки…";
     try {
-      const response = await fetch("./api/calendar", { signal });
+      const response = await fetch("./api/calendar", {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+      });
       if (!response.ok) throw new Error("Calendar request failed");
       /** @type {Calendar} */
       const calendar = await response.json();
@@ -166,6 +188,8 @@ export function mountCalendar(groups, period) {
       const desiredId = requestedId ?? selectedId;
       const selected = calendar.trainings.find(({ id }) => id === desiredId);
       selectedId = selected && isSelectable(selected) ? selected.id : undefined;
+      const selectedGroup = panels.find(({ panel }) => panel.id === `schedule-${selected?.group}`)?.name ?? "";
+      const selectedDate = selected ? fullDate.format(calendarDate(selected.date)) : "";
       const focused = document.activeElement;
       const focusedTraining = focused instanceof HTMLButtonElement
         ? focused.dataset.trainingId
@@ -176,10 +200,14 @@ export function mountCalendar(groups, period) {
       loaded = true;
       retry.hidden = true;
       if (selectedId && selected) {
-        const group = panels.find(({ panel }) => panel.id === `schedule-${selected.group}`);
-        status.textContent = `Выбрана тренировка «${group?.name}», ${fullDate.format(calendarDate(selected.date))}, ${selected.time}.`;
+        status.textContent = `Выбрана тренировка «${selectedGroup}», ${selectedDate}, ${selected.time}.`;
+      } else if (desiredId) {
+        const reason = !selected ? "Занятия больше нет в календаре."
+          : selected.started ? "Занятие уже началось."
+          : "Свободных мест больше нет.";
+        status.textContent = `Тренировка недоступна. ${reason} Выберите другую.`;
       } else {
-        status.textContent = desiredId ? "Тренировка недоступна. Выберите другую." : "";
+        status.textContent = "";
       }
 
       if (focusedTraining) {
@@ -192,6 +220,9 @@ export function mountCalendar(groups, period) {
       } else if (focused === retry) {
         const groupButton = groups.find(({ panel }) => !panel.hidden)?.button;
         if (groupButton instanceof HTMLElement) groupButton.focus();
+      }
+      if (requestedId && selectedId && selected) {
+        openBooking(selected, selectedGroup, `${selectedDate} · ${selected.time}`);
       }
     } catch {
       if (signal.aborted) return;
@@ -209,5 +240,13 @@ export function mountCalendar(groups, period) {
 
   retry.addEventListener("click", () => void loadCalendar());
   void loadCalendar();
-  return () => void loadCalendar();
+  return () => {
+    selectedId = undefined;
+    for (const { list } of panels) {
+      const selectedButton = list.querySelector("button[aria-pressed='true']");
+      if (selectedButton instanceof HTMLButtonElement) showSelection(selectedButton, false);
+    }
+    if (loaded && retry.hidden) status.textContent = "";
+    void loadCalendar();
+  };
 }
