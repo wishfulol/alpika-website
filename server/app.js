@@ -3,6 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { validateBookingFields } from "../booking-fields.js";
 import { annualHolidays, capacity, weeklySchedule } from "./calendar-settings.js";
+import { createAdmin } from "./admin.js";
 
 const localDate = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Europe/Moscow",
@@ -122,6 +123,7 @@ export function createApp({ databasePath, now = () => new Date() }) {
   `);
 
   const app = express();
+  const admin = createAdmin(database, now);
   app.use("/api", (_request, response, next) => {
     response.set("Cache-Control", "no-store");
     next();
@@ -202,6 +204,8 @@ export function createApp({ databasePath, now = () => new Date() }) {
     }
   };
   app.post("/api/bookings", express.json({ limit: "8kb" }), createBooking, rejectInvalidBody);
+  app.use("/api/admin", admin.api);
+  app.get(["/admin", "/admin/login", "/admin/register", "/admin.html"], admin.page);
   app.use(express.static(fileURLToPath(new URL("../dist-local/", import.meta.url))));
   return { app, close: () => database.close() };
 }

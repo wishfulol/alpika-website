@@ -11,6 +11,9 @@ test("публичная сборка показывает справочное 
   await expect(page.getByText("Понедельник, среда", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Выбрать/ })).toHaveCount(0);
   await expect(page.locator(".booking-dialog")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Панель администратора" })).toHaveCount(0);
+  const adminPage = await page.request.get("./admin.html", { headers: { Accept: "application/json" } });
+  expect(adminPage.status()).toBe(404);
   expect(apiRequests).toEqual([]);
 });
 

@@ -73,7 +73,13 @@ if (groupTabs && initialPanel) {
   });
 }
 
-if (import.meta.env.MODE === "calendar" && scheduleGroups.length) {
+if (import.meta.env.MODE === "calendar") {
+  const adminLink = document.createElement("a");
+  adminLink.className = "contact-phone";
+  adminLink.href = "/admin";
+  adminLink.textContent = "Панель администратора";
+  document.querySelector(".footer-end")?.append(adminLink);
+
   const period = document.querySelector(".schedule-period");
   if (period) {
     import("./calendar.js").then(({ mountCalendar }) => {

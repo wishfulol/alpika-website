@@ -17,18 +17,12 @@ function isEmailAddress(email) {
     labels.length > 1 && labels.every((label) => allowedDomainLabel.test(label));
 }
 
-/** @param {Partial<Record<(typeof bookingFieldNames)[number], unknown>>} input */
-export function validateBookingFields(input) {
-  const participant = text(input.participant);
+/** @param {{ phone?: unknown, email?: unknown }} input */
+export function validateContactFields(input) {
   const phone = text(input.phone);
   const email = text(input.email);
-  /** @type {Partial<Record<(typeof bookingFieldNames)[number], string>>} */
+  /** @type {{ phone?: string, email?: string }} */
   const errors = {};
-
-  if (!participant) errors.participant = "Укажите имя участника.";
-  else if (participant.length > bookingFieldLimits.participant || !/^\p{L}[\p{L}\p{M} .’'\p{Pd}]*$/u.test(participant)) {
-    errors.participant = `Введите имя буквами, до ${bookingFieldLimits.participant} символов.`;
-  }
 
   if (!phone) errors.phone = "Укажите телефон.";
   else if (phone.length > bookingFieldLimits.phone ||
@@ -42,5 +36,18 @@ export function validateBookingFields(input) {
     errors.email = `Введите адрес в формате name@example.ru, до ${bookingFieldLimits.email} символов.`;
   }
 
-  return { values: { participant, phone, email }, errors };
+  return { values: { phone, email }, errors };
+}
+
+/** @param {Partial<Record<(typeof bookingFieldNames)[number], unknown>>} input */
+export function validateBookingFields(input) {
+  const participant = text(input.participant);
+  const contacts = validateContactFields(input);
+  /** @type {typeof contacts.errors & { participant?: string }} */
+  const errors = {};
+  if (!participant) errors.participant = "Укажите имя участника.";
+  else if (participant.length > bookingFieldLimits.participant || !/^\p{L}[\p{L}\p{M} .’'\p{Pd}]*$/u.test(participant)) {
+    errors.participant = `Введите имя буквами, до ${bookingFieldLimits.participant} символов.`;
+  }
+  return { values: { participant, ...contacts.values }, errors: { ...errors, ...contacts.errors } };
 }

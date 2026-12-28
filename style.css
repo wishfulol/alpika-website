@@ -597,6 +597,7 @@ footer[id] {
   border-top: 1px solid #ffffff37;
   padding-top: 21px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
