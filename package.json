@@ -1,0 +1,11 @@
+{
+  "name": "alpika-visual-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prototype": "vite --host 127.0.0.1 --port 4173 --strictPort --open /prototype/"
+  },
+  "devDependencies": {
+    "vite": "7.3.1"
+  }
+}
