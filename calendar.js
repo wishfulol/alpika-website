@@ -95,21 +95,23 @@ export function mountCalendar(groups, period) {
     },
   });
 
+  /** @param {HTMLButtonElement} button @param {boolean} selected */
+  function showSelection(button, selected) {
+    const label = selected ? "Выбрано" : "Выбрать";
+    button.textContent = label;
+    button.setAttribute("aria-label", `${label}: ${button.dataset.trainingLabel}`);
+    button.setAttribute("aria-pressed", String(selected));
+  }
+
   /** @param {Training} training @param {string} groupName */
   function trainingButton(training, groupName) {
-    const selected = training.id === selectedId;
-    const label = selected ? "Выбрано" : "Выбрать";
     const button = document.createElement("button");
     button.className = "button training-button";
     button.type = "button";
-    button.textContent = label;
-    button.setAttribute(
-      "aria-label",
-      `${label}: ${groupName}, ${fullDate.format(calendarDate(training.date))}, ${training.time}`,
-    );
     button.disabled = !isSelectable(training);
     button.dataset.trainingId = training.id;
-    button.setAttribute("aria-pressed", String(selected));
+    button.dataset.trainingLabel = `${groupName}, ${fullDate.format(calendarDate(training.date))}, ${training.time}`;
+    showSelection(button, training.id === selectedId);
     button.addEventListener("click", () => void loadCalendar(training.id));
     return button;
   }
@@ -238,5 +240,13 @@ export function mountCalendar(groups, period) {
 
   retry.addEventListener("click", () => void loadCalendar());
   void loadCalendar();
-  return () => void loadCalendar();
+  return () => {
+    selectedId = undefined;
+    for (const { list } of panels) {
+      const selectedButton = list.querySelector("button[aria-pressed='true']");
+      if (selectedButton instanceof HTMLButtonElement) showSelection(selectedButton, false);
+    }
+    if (loaded && retry.hidden) status.textContent = "";
+    void loadCalendar();
+  };
 }

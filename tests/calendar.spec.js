@@ -53,6 +53,13 @@ test("посетитель выбирает тренировку с местам
       "aria-pressed", "true",
     );
     await expect(page.getByRole("button", { name: /Выбрать.*28 декабря.*18:30/ })).toBeEnabled();
+    await expect(page.getByRole("status")).toBeEmpty();
+
+    await page.getByRole("button", { name: "Детские занятия", exact: true }).click();
+    await expect(choose).toHaveText("Выбрать");
+    await expect(choose).toHaveAccessibleName(/^Выбрать:/);
+    await expect(choose).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByRole("status")).toBeEmpty();
   } finally {
     await local.stop();
   }
@@ -99,6 +106,8 @@ test("тренировка, начавшаяся после загрузки с�
     await expect(training).toBeDisabled();
     await expect(training).toHaveAttribute("aria-pressed", "false");
     await expect(page.getByRole("status")).toContainText("Тренировка недоступна");
+    await page.getByRole("button", { name: "Детские занятия", exact: true }).click();
+    await expect(page.getByRole("status")).toBeEmpty();
   } finally {
     await local.stop();
   }
