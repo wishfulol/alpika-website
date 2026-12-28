@@ -108,7 +108,7 @@ section[id], footer[id] { scroll-margin-top: 24px; }
 [data-variant="A"] .desktop-nav { font-size: .74rem; font-weight: 800; text-transform: uppercase; }
 [data-variant="A"] h1, [data-variant="A"] h2 { font-family: Unbounded, Arial, sans-serif; font-weight: 850; text-transform: uppercase; letter-spacing: -.042em; }
 [data-variant="A"] h2 { font-size: clamp(1.9rem, 4vw, 3.2rem); }
-.hero-a { min-height: clamp(500px, 47vw, 700px); text-align: center; color: #fffdf5; background-color: #3a3025; background-image: linear-gradient(90deg, #1d140eb8 0%, #21160c59 67%, #21190e48), url("./assets/field.jpg"); background-position: center 49%; }
+.hero-a { min-height: clamp(500px, 47vw, 700px); text-align: center; color: #fffdf5; background-color: #242424; background-image: linear-gradient(180deg, #12121214, #12121280 47%, #12121266 100%), url("./assets/field.jpg"); background-position: center, center 34%; }
 .hero-a .hero-copy { padding: 60px 0 73px; }
 .hero-a .eyebrow { color: #fff; letter-spacing: .24em; }
 .hero-a h1 { font-size: clamp(3.05rem, 8.7vw, 7.7rem); line-height: .98; }
@@ -132,6 +132,7 @@ section[id], footer[id] { scroll-margin-top: 24px; }
 [data-variant="A"] .directions { display: grid; grid-template-columns: 1fr 1fr; gap: 19px; }
 [data-variant="A"] .direction { position: relative; min-height: 335px; display: grid; align-items: end; border-radius: 6px; overflow: hidden; background: #344b31; color: white; }
 [data-variant="A"] .direction-image { position: absolute; inset: 0; }
+[data-variant="A"] .direction-image img { object-position: center 34%; }
 [data-variant="A"] .direction-image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 8%, #140f0bdf 100%); pointer-events: none; }
 [data-variant="A"] .direction > div { position: relative; pointer-events: none; padding: clamp(20px, 3.3vw, 42px); }
 [data-variant="A"] .direction h3 { font-weight: 900; text-transform: uppercase; }
@@ -144,6 +145,7 @@ section[id], footer[id] { scroll-margin-top: 24px; }
 [data-variant="A"] .training { border-top: 1px solid var(--line); padding-block: 14px; }
 [data-variant="A"] .schedule-note { border-left: 3px solid var(--accent); padding-left: 17px; margin-top: 25px; }
 [data-variant="A"] .gallery-section { background: #efe7d5; }
+[data-variant="A"] .gallery { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 [data-variant="A"] .footer-end .brand { color: #fff4e2; }
 
 /* B — immersive woodland, a torn landscape edge and circular direction photos. */
@@ -253,12 +255,13 @@ dialog::backdrop { background: #101613b3; }
   .desktop-nav { display: none; }
   .mobile-nav { display: block; }
   .header-cta { margin-left: auto; }
+  [data-variant="A"] .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   [data-variant="C"] .schedule-body { grid-template-columns: 1fr; }
   [data-variant="C"] .schedule-note { max-width: 66ch; }
 }
 @media (max-width: 700px) {
   .header-inner { min-height: 66px; gap: 11px; }
-  .hero-a { background-position: 55% center; }
+  .hero-a { background-position: center, 57% center; }
   .hero-b { background-position: 58% center; }
   .about-a-layout, .about-c-layout, .first-layout, .contact-main, .faq { grid-template-columns: 1fr; }
   .about-a-layout { gap: 32px; }
@@ -269,6 +272,8 @@ dialog::backdrop { background: #101613b3; }
   [data-variant="B"] .calendar-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-variant="A"] .direction { min-height: 275px; }
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-variant="A"] .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-variant="A"] .gallery button:last-child { grid-column: span 2; aspect-ratio: 1.5; }
   [data-variant="C"] .gallery { grid-template-columns: 1fr 1fr; }
   [data-variant="C"] .gallery button:last-child { grid-column: auto; aspect-ratio: 1.8; }
   [data-variant="C"] .gallery button:first-child { grid-row: auto; aspect-ratio: 1.8; }
@@ -283,7 +288,7 @@ dialog::backdrop { background: #101613b3; }
 @media (max-width: 490px) {
   .shell { width: calc(100% - 34px); }
   .header-cta { display: none; }
-  .hero-a { min-height: 475px; background-position: 59% center; }
+  .hero-a { min-height: 475px; }
   .hero-a h1 { font-size: clamp(2.5rem, 11.6vw, 4.15rem); }
   .hero-a .eyebrow { letter-spacing: .14em; }
   .hero-b { min-height: 540px; }

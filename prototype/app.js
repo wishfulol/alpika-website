@@ -29,7 +29,17 @@ const scenes = {
   kids: 'Ребёнок на скалолазной стене',
   all: 'Скалолаз на нависающей стене',
   club: 'Участники тренировки отдыхают на матах',
+  'alpika-gym': 'Стена скалодрома с жёлтыми секциями и страховочными верёвками',
+  'alpika-adults': 'Скалолазка на нависающей стене у окна',
+  'alpika-kids': 'Дети и взрослые тренируются на скалодроме со страховкой',
+  'alpika-gallery-02': 'Скалолаз держится за зацепы под нависающей стеной',
+  'alpika-gallery-03': 'Скалолаз висит вниз головой на нависании',
+  'alpika-gallery-04': 'Скалолаз тянется к зацепу на соседней плоскости',
+  'alpika-gallery-05': 'Скалолазка в широком распоре между стенами',
+  'alpika-gallery-06': 'Двое скалолазов у нависающей стены',
 };
+const conceptGallery = ['first', 'kids', 'all', 'club'];
+const alpikaGallery = ['alpika-gallery-02', 'alpika-gallery-03', 'alpika-gallery-04', 'alpika-gallery-05', 'alpika-gallery-06'];
 
 function image(scene, eager = false) {
   return `<img src="./assets/${scene}.jpg" alt="${scenes[scene]}" ${eager ? '' : 'loading="lazy"'}>`;
@@ -68,9 +78,9 @@ const directionCards = [
   { scene: 'kids', group: 'kids', text: 'Знакомство со скалолазанием, движение и координация на стене.' },
 ];
 
-function directions(includeFirst = false) {
+function directions({ includeFirst = false, photos = {} } = {}) {
   return directionCards.map(({ scene, group, text }) => `<article class="direction">
-    <a class="direction-image" href="#schedule" data-group-link="${group}" aria-label="${groups[group]} — к календарю">${image(scene)}</a>
+    <a class="direction-image" href="#schedule" data-group-link="${group}" aria-label="${groups[group]} — к календарю">${image(photos[group] ?? scene)}</a>
     <div><h3>${groups[group]}</h3><p>${text}</p>
     <a class="text-link" href="#schedule" data-group-link="${group}">Выбрать тренировку ${arrow}</a></div>
   </article>`).join('') + (includeFirst ? `<article class="direction">
@@ -111,10 +121,10 @@ function scheduleNote() {
   </div>`;
 }
 
-function gallery() {
+function gallery(photos = conceptGallery, description = 'Иллюстрации тренировок на скалодроме.') {
   return `<section id="gallery" class="section gallery-section"><div class="shell">
-    <div class="section-heading">${heading('Фотогалерея', 'На стене и рядом')}<p>Иллюстрации тренировок на скалодроме.</p></div>
-    <div class="gallery">${Object.keys(scenes).map(scene => `<button type="button" data-scene="${scene}" aria-label="Увеличить фото. ${scenes[scene]}">${image(scene)}<span aria-hidden="true">↗</span></button>`).join('')}</div>
+    <div class="section-heading">${heading('Фотогалерея', 'На стене и рядом')}<p>${description}</p></div>
+    <div class="gallery">${photos.map(scene => `<button type="button" data-scene="${scene}" aria-label="Увеличить фото. ${scenes[scene]}">${image(scene)}<span aria-hidden="true">↗</span></button>`).join('')}</div>
   </div></section>`;
 }
 
@@ -150,12 +160,12 @@ function variantA() {
       </div>
     </section>
     <section id="about" class="section about-a"><div class="shell about-a-layout">
-      <div class="circle-photo">${image('club')}</div>
+      <div class="circle-photo">${image('alpika-gym')}</div>
       <div>${heading('О клубе', 'Свои люди<br>на стене')}<p>${aboutText}</p>${button('Выбрать занятие', '#directions', 'outline')}</div>
     </div></section>
     <section id="directions" class="section directions-section"><div class="shell">
       <div class="section-heading">${heading('Направления', 'Найдите свою трассу')}</div>
-      <div class="directions">${directions()}</div>
+      <div class="directions">${directions({ photos: { all: 'alpika-adults', kids: 'alpika-kids' } })}</div>
     </div></section>
     <section id="first" class="section first-section"><div class="shell">
       <div class="section-heading">${heading('Первое посещение', 'Что нужно для старта')}</div>${firstVisit()}
@@ -164,7 +174,7 @@ function variantA() {
       <div class="section-heading">${heading('Ближайшие 14 дней', 'Календарь тренировок')}</div>
       <div class="schedule-body">${calendar()}${scheduleNote()}</div>
     </div></section>
-    ${gallery()}${faq()}
+    ${gallery(alpikaGallery, 'Фотографии со скалодрома.')}${faq()}
   </main>${contacts()}`;
 }
 
@@ -180,7 +190,7 @@ function variantB() {
     </section>
     <section id="directions" class="section directions-section"><div class="shell">
       <div class="section-heading">${heading('Начните с простого', 'Выберите занятие')}</div>
-      <div class="directions">${directions(true)}</div>
+      <div class="directions">${directions({ includeFirst: true })}</div>
     </div></section>
     <section id="about" class="section about-b"><div class="shell about-b-layout">
       <div>${heading('О клубе', 'У каждой трассы — своё начало')}<p>${aboutText}</p>${button('Как проходит первый визит', '#first', 'outline')}</div>
