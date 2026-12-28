@@ -176,7 +176,9 @@ export function mountCalendar(groups, period) {
     const { signal } = loadController;
     if (!loaded) status.textContent = "Загружаем тренировки…";
     try {
-      const response = await fetch("./api/calendar", { signal });
+      const response = await fetch("./api/calendar", {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+      });
       if (!response.ok) throw new Error("Calendar request failed");
       /** @type {Calendar} */
       const calendar = await response.json();
@@ -184,6 +186,8 @@ export function mountCalendar(groups, period) {
       const desiredId = requestedId ?? selectedId;
       const selected = calendar.trainings.find(({ id }) => id === desiredId);
       selectedId = selected && isSelectable(selected) ? selected.id : undefined;
+      const selectedGroup = panels.find(({ panel }) => panel.id === `schedule-${selected?.group}`)?.name ?? "";
+      const selectedDate = selected ? fullDate.format(calendarDate(selected.date)) : "";
       const focused = document.activeElement;
       const focusedTraining = focused instanceof HTMLButtonElement
         ? focused.dataset.trainingId
@@ -194,10 +198,14 @@ export function mountCalendar(groups, period) {
       loaded = true;
       retry.hidden = true;
       if (selectedId && selected) {
-        const group = panels.find(({ panel }) => panel.id === `schedule-${selected.group}`);
-        status.textContent = `Выбрана тренировка «${group?.name}», ${fullDate.format(calendarDate(selected.date))}, ${selected.time}.`;
+        status.textContent = `Выбрана тренировка «${selectedGroup}», ${selectedDate}, ${selected.time}.`;
+      } else if (desiredId) {
+        const reason = !selected ? "Занятия больше нет в календаре."
+          : selected.started ? "Занятие уже началось."
+          : "Свободных мест больше нет.";
+        status.textContent = `Тренировка недоступна. ${reason} Выберите другую.`;
       } else {
-        status.textContent = desiredId ? "Тренировка недоступна. Выберите другую." : "";
+        status.textContent = "";
       }
 
       if (focusedTraining) {
@@ -212,8 +220,7 @@ export function mountCalendar(groups, period) {
         if (groupButton instanceof HTMLElement) groupButton.focus();
       }
       if (requestedId && selectedId && selected) {
-        const group = panels.find(({ panel }) => panel.id === `schedule-${selected.group}`);
-        openBooking(selected, group?.name ?? "", `${fullDate.format(calendarDate(selected.date))} · ${selected.time}`);
+        openBooking(selected, selectedGroup, `${selectedDate} · ${selected.time}`);
       }
     } catch {
       if (signal.aborted) return;

@@ -38,6 +38,7 @@ test("неверные и пропущенные контакты получаю
   try {
     for (const [field, invalid] of [
       ["participant", "Анна123"], ["phone", "abc"], ["email", "parent@"],
+      ["phone", "(((9000000001"], ["email", "parent@exa/mple.test"],
       ["participant", "А".repeat(101)], ["phone", " ".repeat(33) + "0"],
       ["email", "a".repeat(254) + "@example.test"],
     ]) {
@@ -106,21 +107,18 @@ test("из двух одновременных заявок на восьмое 
   }
 });
 
-test("сбой SQLite после вставки откатывает запись и возвращает общую ошибку", async ({ request }) => {
+test("недоступная для записи SQLite возвращает общую ошибку и не занимает место", async ({ request }) => {
   const local = await startLocalApp(() => new Date("2026-12-28T13:00:00Z"));
   const database = new DatabaseSync(local.databasePath);
   try {
-    database.exec(`
-      CREATE TRIGGER simulate_storage_error AFTER INSERT ON bookings
-      BEGIN SELECT RAISE(FAIL, 'test database diagnostic'); END;
-    `);
+    database.exec("BEGIN IMMEDIATE");
     const response = await request.post(`${local.url}/api/bookings`, { data: booking });
     expect(response.status()).toBe(500);
     expect(await response.json()).toEqual({ message: "Не удалось подтвердить запись. Попробуйте ещё раз." });
     const calendar = await request.get(`${local.url}/api/calendar`);
     expect((await calendar.json()).trainings[0]).toMatchObject({ freeSeats: 8 });
 
-    database.exec("DROP TRIGGER simulate_storage_error");
+    database.exec("ROLLBACK");
     const retry = await request.post(`${local.url}/api/bookings`, { data: booking });
     expect(retry.status()).toBe(201);
   } finally {

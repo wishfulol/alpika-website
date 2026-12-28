@@ -1,4 +1,4 @@
-import { bookingFieldNames, validateBookingFields } from "./booking-fields.js";
+import { bookingFieldLimits, bookingFieldNames, validateBookingFields } from "./booking-fields.js";
 
 /** @typedef {import("./calendar.js").Training} Training */
 /** @typedef {ReturnType<typeof validateBookingFields>["errors"]} FieldErrors */
@@ -14,15 +14,15 @@ export function mountBookingDialog({ refresh, restoreFocus }) {
     <p class="booking-summary"><strong></strong><br><span></span></p>
     <form novalidate>
       <label for="booking-participant">Имя участника</label>
-      <input id="booking-participant" name="participant" required maxlength="100"
+      <input id="booking-participant" name="participant" required maxlength="${bookingFieldLimits.participant}"
         autocomplete="off" aria-describedby="booking-participant-error">
       <p class="booking-field-error" id="booking-participant-error"></p>
       <label for="booking-phone">Телефон для связи</label>
-      <input id="booking-phone" name="phone" type="tel" required maxlength="32"
+      <input id="booking-phone" name="phone" type="tel" required maxlength="${bookingFieldLimits.phone}"
         autocomplete="tel" aria-describedby="booking-phone-error">
       <p class="booking-field-error" id="booking-phone-error"></p>
       <label for="booking-email">Электронная почта</label>
-      <input id="booking-email" name="email" type="email" required maxlength="254"
+      <input id="booking-email" name="email" type="email" required maxlength="${bookingFieldLimits.email}"
         autocomplete="email" aria-describedby="booking-email-error">
       <p class="booking-field-error" id="booking-email-error"></p>
       <p class="booking-submit-error" role="alert" tabindex="-1"></p>
@@ -109,6 +109,7 @@ export function mountBookingDialog({ refresh, restoreFocus }) {
         method: "POST",
         headers: { "Content-Type": "application/json", "Idempotency-Key": attempt.key },
         body: payload,
+        signal: AbortSignal.timeout(12000),
       });
       const data = await response.json();
       if (response.status === 201 && data.status === "confirmed" && data.training?.id === trainingId) {

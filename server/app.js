@@ -15,6 +15,18 @@ const localTime = new Intl.DateTimeFormat("ru", {
   hourCycle: "h23",
 });
 
+/** @param {string} date @param {string} time @param {string} group */
+function trainingId(date, time, group) {
+  return `${date}T${time}-${group}`;
+}
+
+/** @param {import("express").Response} response @param {string} id */
+function confirmBooking(response, id) {
+  const [date, slot] = id.split("T");
+  const [time, group] = slot.split("-");
+  response.status(201).json({ status: "confirmed", training: { id, date, time, group } });
+}
+
 /** @param {{databasePath: string, now?: () => Date}} options */
 export function createApp({ databasePath, now = () => new Date() }) {
   const database = new DatabaseSync(databasePath);
@@ -81,7 +93,7 @@ export function createApp({ databasePath, now = () => new Date() }) {
       return weeklySchedule
         .filter((slot) => slot.weekday === weekday)
         .map(({ time: start, group }) => {
-          const id = `${date}T${start}-${group}`;
+          const id = trainingId(date, start, group);
           return {
             id,
             date,
@@ -156,9 +168,7 @@ export function createApp({ databasePath, now = () => new Date() }) {
           database.exec("COMMIT");
           if (previous.status === "confirmed" && previous.training_id === input.trainingId &&
               previous.participant === participant && previous.phone === phone && previous.email === email) {
-            const id = String(previous.training_id);
-            const [date, time, group] = id.split(/T|-(?=[a-z])/);
-            response.status(201).json({ status: "confirmed", training: { id, date, time, group } });
+            confirmBooking(response, String(previous.training_id));
           } else {
             response.status(400).json({ message: "Не удалось подтвердить эту отправку." });
           }
@@ -178,10 +188,10 @@ export function createApp({ databasePath, now = () => new Date() }) {
           return;
         }
 
-        const { id, date, time, group } = training;
+        const { id } = training;
         insertBooking.run(id, participant, phone, email, currentTime.toISOString(), attemptId);
         database.exec("COMMIT");
-        response.status(201).json({ status: "confirmed", training: { id, date, time, group } });
+        confirmBooking(response, id);
       } catch (error) {
         if (database.isTransaction) database.exec("ROLLBACK");
         throw error;
