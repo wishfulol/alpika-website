@@ -37,6 +37,10 @@ test("посетитель выбирает тренировку с местам
     await expect(choose).toHaveText("Выбрать");
     await choose.focus();
     await page.keyboard.press("Enter");
+    const form = page.getByRole("dialog", { name: "Запись на тренировку" });
+    await expect(form).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(form).toBeHidden();
     await expect(choose).toHaveText("Выбрано");
     await expect(choose).toHaveAccessibleName(/^Выбрано:/);
     await expect(choose).toHaveAttribute("aria-pressed", "true");
@@ -122,6 +126,9 @@ test("при быстрой смене выбора остаётся после�
       await first.click();
       await firstRequest;
       await second.click();
+      const form = page.getByRole("dialog", { name: "Запись на тренировку" });
+      await expect(form.getByText(/30 декабря.*18:30/)).toBeVisible();
+      await page.keyboard.press("Escape");
       await expect(second).toHaveAttribute("aria-pressed", "true");
       await expect(second).toHaveText("Выбрано");
       await expect(first).toHaveAttribute("aria-pressed", "false");
@@ -142,8 +149,12 @@ test("при смене выбранной тренировки прежняя �
     const first = page.getByRole("button", { name: /Выбр(?:ать|ано).*28 декабря.*18:30/ });
     const second = page.getByRole("button", { name: /Выбр(?:ать|ано).*30 декабря.*18:30/ });
     await first.click();
+    await expect(page.getByRole("dialog", { name: "Запись на тренировку" })).toBeVisible();
+    await page.keyboard.press("Escape");
     await expect(first).toHaveText("Выбрано");
     await second.click();
+    await expect(page.getByRole("dialog", { name: "Запись на тренировку" })).toBeVisible();
+    await page.keyboard.press("Escape");
     await expect(second).toHaveText("Выбрано");
     await expect(first).toHaveText("Выбрать");
   } finally {
@@ -160,6 +171,8 @@ test("при переключении групп календарь обновл
     await page.goto(local.url);
     const training = page.getByRole("button", { name: /Выбр(?:ать|ано).*28 декабря.*18:30/ });
     await training.click();
+    await expect(page.getByRole("dialog", { name: "Запись на тренировку" })).toBeVisible();
+    await page.keyboard.press("Escape");
     await expect(training).toHaveAttribute("aria-pressed", "true");
     time = "2026-12-28T15:30:00Z";
     await page.getByRole("button", { name: "Детские занятия", exact: true }).click();

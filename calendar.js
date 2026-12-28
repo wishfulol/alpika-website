@@ -1,3 +1,5 @@
+import { mountBookingDialog } from "./booking-dialog.js";
+
 /** @typedef {{id: string, date: string, time: string, group: "all" | "kids", started: boolean, freeSeats: number}} Training */
 /** @typedef {{weekday: number, time: string, group: Training["group"]}} WeeklySlot */
 /** @typedef {{from: string, through: string, capacity: number, weeklySchedule: WeeklySlot[], trainings: Training[]}} Calendar */
@@ -76,6 +78,22 @@ export function mountCalendar(groups, period) {
   let loaded = false;
   /** @type {string | undefined} */
   let selectedId;
+  const openBooking = mountBookingDialog({
+    refresh() {
+      selectedId = undefined;
+      void loadCalendar();
+    },
+    restoreFocus(id) {
+      const active = panels.find(({ panel }) => !panel.hidden);
+      const button = active?.list.querySelector(`button[data-training-id="${CSS.escape(id)}"]:enabled`);
+      if (button instanceof HTMLElement) button.focus();
+      else if (!retry.hidden) retry.focus();
+      else {
+        const groupButton = groups.find(({ panel }) => !panel.hidden)?.button;
+        if (groupButton instanceof HTMLElement) groupButton.focus();
+      }
+    },
+  });
 
   /** @param {Training} training @param {string} groupName */
   function trainingButton(training, groupName) {
@@ -192,6 +210,10 @@ export function mountCalendar(groups, period) {
       } else if (focused === retry) {
         const groupButton = groups.find(({ panel }) => !panel.hidden)?.button;
         if (groupButton instanceof HTMLElement) groupButton.focus();
+      }
+      if (requestedId && selectedId && selected) {
+        const group = panels.find(({ panel }) => panel.id === `schedule-${selected.group}`);
+        openBooking(selected, group?.name ?? "", `${fullDate.format(calendarDate(selected.date))} · ${selected.time}`);
       }
     } catch {
       if (signal.aborted) return;
