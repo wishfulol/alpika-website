@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+
 const mobileMenu = document.querySelector(".mobile-nav");
 const menuToggle = mobileMenu?.querySelector("summary");
 
@@ -64,6 +66,15 @@ if (groupTabs && initialPanel) {
       link.addEventListener("click", () => showScheduleGroup(group.panel));
     });
   });
+}
+
+if (import.meta.env.MODE === "calendar" && scheduleGroups.length) {
+  const period = document.querySelector(".schedule-period");
+  if (period) {
+    import("./calendar.js").then(({ mountCalendar }) => {
+      mountCalendar(scheduleGroups, period);
+    });
+  }
 }
 
 const photoDialog = document.getElementById("photo-dialog");
