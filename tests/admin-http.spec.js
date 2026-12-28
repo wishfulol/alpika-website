@@ -73,6 +73,8 @@ test("оба идентификатора дают доступ к учебны�
 
     expect((await login("ADMIN@example.test")).status()).toBe(204);
     expect(await (await request.get(bookings)).json()).toEqual({ bookings: [{
+      id: expect.any(Number),
+      canCancel: true,
       participant: booking.participant,
       email: booking.email,
       phone: booking.phone,

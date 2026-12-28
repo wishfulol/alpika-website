@@ -69,10 +69,21 @@
         </div>
         <div class="shell admin-records">
           <p class="admin-error" id="logout-error" role="alert"></p>
-          <p id="records-status" role="status">Загружаем записи…</p>
+          <p id="records-status" role="status" tabindex="-1">Загружаем записи…</p>
           <button type="button" class="button outline" id="retry" hidden>Повторить загрузку</button>
           <ul id="records" role="list"></ul>
         </div>
+        <dialog id="cancel-booking" class="admin-confirmation" aria-labelledby="cancel-title" aria-describedby="cancel-description">
+          <form method="dialog">
+            <h2 id="cancel-title">Отменить запись?</h2>
+            <p id="cancel-description">Место на тренировке освободится для другого участника.</p>
+            <p class="admin-error" role="alert"></p>
+            <div class="confirmation-actions">
+              <button type="button" class="button outline" autofocus>Оставить запись</button>
+              <button type="submit" class="button">Отменить запись</button>
+            </div>
+          </form>
+        </dialog>
       </section>
     </main>
   </body>

@@ -3,10 +3,23 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { phoneError, validateContactFields } from "../booking-fields.js";
 import { readTrainingId } from "./training-id.js";
+import { isUpcomingTraining, trainingClock } from "./training-time.js";
 import { readJsonBody } from "./json-body.js";
 
 const passwordOptions = { N: 2 ** 15, r: 8, p: 3, maxmem: 64 * 1024 * 1024 };
 const adminHtml = fileURLToPath(new URL("../dist-local/admin.html", import.meta.url));
+
+/**
+ * @param {unknown} status
+ * @param {ReturnType<typeof readTrainingId>} training
+ * @param {ReturnType<typeof trainingClock>} clock
+ */
+function cancellationRefusal(status, training, clock) {
+  if (status !== "confirmed") return "Запись уже отменена.";
+  if (!training.date) return "Эту запись невозможно отменить.";
+  if (!isUpcomingTraining(training, clock)) return "Тренировка уже началась.";
+  return "";
+}
 
 /** @param {string} password @param {Uint8Array} salt */
 function hashPassword(password, salt) {
@@ -42,9 +55,31 @@ export function createAdmin(database, now) {
     VALUES (1, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING
   `);
   const listBookings = database.prepare(`
-    SELECT training_id AS trainingId, participant, phone, email, status FROM bookings
+    SELECT id, training_id AS trainingId, participant, phone, email, status FROM bookings
     ORDER BY training_id DESC, id DESC
   `);
+  const markBookingCancelled = database.prepare(`
+    UPDATE bookings SET status = 'cancelled', cancelled_at = ? WHERE id = ?
+  `);
+  const findBooking = database.prepare("SELECT training_id, status FROM bookings WHERE id = ?");
+
+  /** @param {number} id */
+  function cancelBooking(id) {
+    // Проверяем время и состояние после получения блокировки на запись.
+    database.exec("BEGIN IMMEDIATE");
+    try {
+      const booking = findBooking.get(id);
+      if (!booking) return { status: 404, message: "Запись не найдена." };
+      const currentTime = now();
+      const training = readTrainingId(String(booking.training_id));
+      const message = cancellationRefusal(booking.status, training, trainingClock(currentTime));
+      if (message) return { status: 409, message };
+      markBookingCancelled.run(currentTime.toISOString(), id);
+      database.exec("COMMIT");
+    } finally {
+      if (database.isTransaction) database.exec("ROLLBACK");
+    }
+  }
   const api = express.Router();
   const loginError = "Неверная электронная почта, телефон или пароль.";
   const setupClosed = "Учётная запись администратора уже создана.";
@@ -118,11 +153,27 @@ export function createAdmin(database, now) {
     else response.status(401).json({ message: "Войдите в панель администратора." });
   };
   api.get("/bookings", requireSession, (_request, response) => {
-    const bookings = listBookings.all().map(({ trainingId, ...booking }) => ({
-      ...booking,
-      training: readTrainingId(String(trainingId)),
-    }));
+    const clock = trainingClock(now());
+    const bookings = listBookings.all().map(({ trainingId, ...booking }) => {
+      const training = readTrainingId(String(trainingId));
+      return {
+        ...booking,
+        training,
+        canCancel: !cancellationRefusal(booking.status, training, clock),
+      };
+    });
     response.json({ bookings });
+  });
+  api.post("/bookings/:id/cancel", requireSession, (request, response) => {
+    const rawId = request.params.id;
+    const id = Number(rawId);
+    if (typeof rawId !== "string" || !/^[1-9]\d*$/.test(rawId) || !Number.isSafeInteger(id)) {
+      response.status(400).json({ message: "Некорректный номер записи." });
+      return;
+    }
+    const failure = cancelBooking(id);
+    if (failure) response.status(failure.status).json({ message: failure.message });
+    else response.sendStatus(204);
   });
   api.post("/logout", requireSession, (request, response) => {
     sessions.delete(sessionToken(request));

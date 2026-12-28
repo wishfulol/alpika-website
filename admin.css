@@ -150,6 +150,25 @@
 .admin-record dd {
   overflow-wrap: anywhere;
 }
+.record-cancel {
+  margin-top: 16px;
+}
+.admin-confirmation {
+  width: min(460px, calc(100% - 28px));
+  padding: clamp(18px, 4vw, 32px);
+}
+.admin-confirmation h2 {
+  font-size: clamp(1.2rem, 3vw, 1.65rem);
+}
+.admin-confirmation p {
+  margin-top: 12px;
+}
+.confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
 @media (max-width: 720px) {
   .admin-auth {
     grid-template-columns: 1fr;
