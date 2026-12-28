@@ -5,18 +5,8 @@ import { validateBookingFields } from "../booking-fields.js";
 import { annualHolidays, capacity, weeklySchedule } from "./calendar-settings.js";
 import { createAdmin } from "./admin.js";
 import { readTrainingId, trainingId } from "./training-id.js";
+import { isUpcomingTraining, trainingClock } from "./training-time.js";
 import { readJsonBody } from "./json-body.js";
-
-const localDate = new Intl.DateTimeFormat("sv-SE", {
-  timeZone: "Europe/Moscow",
-  dateStyle: "short",
-});
-const localTime = new Intl.DateTimeFormat("ru", {
-  timeZone: "Europe/Moscow",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
 
 /** @param {import("express").Response} response @param {string} id */
 function confirmBooking(response, id) {
@@ -38,14 +28,15 @@ export function createApp({ databasePath, now = () => new Date() }) {
         phone TEXT,
         email TEXT,
         created_at TEXT,
-        attempt_id TEXT
+        attempt_id TEXT,
+        cancelled_at TEXT
       ) STRICT;
       CREATE INDEX IF NOT EXISTS bookings_confirmed_by_training
         ON bookings (training_id) WHERE status = 'confirmed';
     `);
-    // Сохраняем записи старого календаря, в котором контакты ещё не хранились.
+    // Дополняем схему существующих записей при запуске.
     const columns = new Set(database.prepare("PRAGMA table_info(bookings)").all().map(({ name }) => name));
-    for (const column of ["participant", "phone", "email", "created_at", "attempt_id"]) {
+    for (const column of ["participant", "phone", "email", "created_at", "attempt_id", "cancelled_at"]) {
       if (!columns.has(column)) database.exec(`ALTER TABLE bookings ADD COLUMN ${column} TEXT`);
     }
     database.exec("CREATE UNIQUE INDEX IF NOT EXISTS bookings_by_attempt ON bookings (attempt_id)");
@@ -65,8 +56,8 @@ export function createApp({ databasePath, now = () => new Date() }) {
 
   /** @param {Date} currentTime */
   function getCalendar(currentTime) {
-    const from = localDate.format(currentTime);
-    const time = localTime.format(currentTime);
+    const clock = trainingClock(currentTime);
+    const from = clock.date;
 
     // UTC используется как шкала календарных дат после определения
     // текущей даты Йошкар-Олы, независимо от часового пояса компьютера.
@@ -95,7 +86,7 @@ export function createApp({ databasePath, now = () => new Date() }) {
             date,
             time: start,
             group,
-            started: date === from && start <= time,
+            started: !isUpcomingTraining({ date, time: start }, clock),
             freeSeats: Math.max(0, capacity - (occupied.get(id) ?? 0)),
           };
         });

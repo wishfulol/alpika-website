@@ -76,6 +76,7 @@ export function mountCalendar(groups, period) {
   /** @type {AbortController | undefined} */
   let loadController;
   let loaded = false;
+  let refreshNeeded = false;
   /** @type {string | undefined} */
   let selectedId;
   const openBooking = mountBookingDialog({
@@ -235,10 +236,23 @@ export function mountCalendar(groups, period) {
       status.textContent = "Не удалось загрузить календарь. Попробуйте ещё раз.";
       retry.hidden = false;
       if (restoreFocus) retry.focus();
+    } finally {
+      if (loadController?.signal === signal) {
+        loadController = undefined;
+        if (refreshNeeded) {
+          refreshNeeded = false;
+          void loadCalendar();
+        }
+      }
     }
   }
 
   retry.addEventListener("click", () => void loadCalendar());
+  const calendarUpdates = new BroadcastChannel("alpika:booking-cancelled");
+  calendarUpdates.addEventListener("message", () => {
+    if (loadController) refreshNeeded = true;
+    else void loadCalendar();
+  });
   void loadCalendar();
   return () => {
     selectedId = undefined;
