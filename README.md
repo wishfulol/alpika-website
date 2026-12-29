@@ -22,6 +22,20 @@ npm start
 
 `npm run build` собирает справочную версию в `dist/`.
 
+Workflow **GitHub Pages** запускает проверку типов и тесты при открытии или
+обновлении pull request в `main`. После изменений в `main` он публикует только
+`dist/`, собранную и проверенную тем же запуском. Публикацию из `main` также
+можно запустить вручную на вкладке **Actions**.
+
+Для первого развёртывания выберите **GitHub Actions** в **Settings → Pages →
+Build and deployment → Source**. После успешного запуска адрес появится в
+окружении `github-pages`. Стандартный адрес этого проекта —
+`https://wishfulol.github.io/alpika-website/`.
+
+Для Pages из личного приватного репозитория нужен GitHub Pro. С GitHub Free
+Pages доступны для публичных репозиториев. Настройки видимости репозитория и
+сайта описаны в [документации GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+
 ```sh
 npx playwright install chromium
 npm run typecheck
