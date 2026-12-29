@@ -24,6 +24,7 @@ test("справочная страница доступна без JavaScript",
   const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
   try {
     await page.goto("./");
+    await expect(page.getByText("Учебный проект для портфолио", { exact: true })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "ru");
     await expect(page).toHaveTitle("Альпика — клуб скалолазания в Йошкар-Оле");
     await expect(page.locator("meta[name=description]")).toHaveAttribute(
@@ -116,6 +117,20 @@ test("клавиатура открывает мобильную навигац�
   await expect(
     page.getByText("Да. Выберите тренировку для всех", { exact: false }),
   ).toBeHidden();
+});
+
+test("по адресу проекта загружаются латиница и кириллица обоих шрифтов", async ({ page }) => {
+  await page.goto("./");
+  const loaded = await page.evaluate(async () => {
+    const faces = await Promise.all([
+      document.fonts.load('700 18px "Unbounded"', "Альпика"),
+      document.fonts.load('700 18px "Unbounded"', "Alpika"),
+      document.fonts.load('400 18px "Golos Text"', "Альпика"),
+      document.fonts.load('400 18px "Golos Text"', "Alpika"),
+    ]);
+    return faces.map((group) => group.map((face) => face.status));
+  });
+  expect(loaded).toEqual([["loaded"], ["loaded"], ["loaded"], ["loaded"]]);
 });
 
 test("пять фотографий открываются с клавиатуры и возвращают фокус", async ({

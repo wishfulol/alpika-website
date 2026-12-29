@@ -22,6 +22,31 @@ npm start
 
 `npm run build` собирает справочную версию в `dist/`.
 
+Workflow **GitHub Pages** запускает проверку типов и тесты при открытии или
+обновлении pull request в `main`. После изменений в `main` он публикует только
+`dist/`, собранную и проверенную тем же запуском. Публикацию из `main` также
+можно запустить вручную на вкладке **Actions**.
+
+Отметка «Учебный проект для портфолио» включается в публичный HTML. Размещение
+фотографий в этом проекте согласовано с клубом.
+
+### Первое развёртывание
+
+1. Проверьте, что в открываемых GitHub Issues и их истории правок нет
+   внутренних сведений.
+2. Владелец меняет видимость репозитория на публичную, чтобы подключить Pages
+   на текущем тарифе. Для личного приватного репозитория требуется GitHub Pro.
+   [Требования GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+3. В **Settings → Pages → Build and deployment → Source** выберите **GitHub Actions**.
+4. После отдельного подтверждения слейте `develop/issue-7-deployment` в `main`.
+   Публикация запустится автоматически. При необходимости запустите workflow
+   вручную из `main` на вкладке **Actions**.
+5. После успешного запуска откройте [адрес портфолио](https://wishfulol.github.io/alpika-website/)
+   и проверьте отметку об учебном проекте, расписание, фотографии, шрифты,
+   меню, FAQ и галерею. Ссылка также появится в окружении `github-pages`.
+
+### Проверки
+
 ```sh
 npx playwright install chromium
 npm run typecheck
