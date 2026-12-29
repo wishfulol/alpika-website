@@ -19,7 +19,7 @@
   overflow: hidden;
 }
 .admin-cover {
-  background: #344b31 url("./assets/alpika-gym.jpg") center / cover no-repeat;
+  background: #344b31 url("./assets/alpika-gym.webp") center / cover no-repeat;
   filter: grayscale(1);
 }
 .admin-auth-content {
