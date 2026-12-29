@@ -122,7 +122,8 @@ footer[id] {
   transition:
     background-color 0.2s,
     color 0.2s,
-    box-shadow 0.2s;
+    box-shadow 0.2s,
+    translate 110ms ease-out;
 }
 .button:hover {
   box-shadow: inset 0 0 0 999px #7f7f7f2c;
@@ -275,6 +276,12 @@ footer[id] {
   width: 19px;
   background: currentColor;
 }
+.mobile-nav[open] summary span:first-child {
+  transform: translateY(3.5px) rotate(45deg);
+}
+.mobile-nav[open] summary span:last-child {
+  transform: translateY(-3.5px) rotate(-45deg);
+}
 .mobile-nav nav {
   display: grid;
   position: absolute;
@@ -401,9 +408,10 @@ footer[id] {
 }
 .group-tabs button {
   transition:
-    background-color 0.2s,
-    color 0.2s,
-    border-color 0.2s;
+    background-color 120ms,
+    color 120ms,
+    border-color 120ms,
+    translate 110ms ease-out;
 }
 .group-tabs button:hover:not([aria-pressed="true"]) {
   border-color: var(--accent);
@@ -548,15 +556,23 @@ footer[id] {
 .questions summary::-webkit-details-marker {
   display: none;
 }
+.questions summary::before,
 .questions summary::after {
-  content: "+";
+  content: "";
   position: absolute;
   right: 5px;
-  font-size: 1.2rem;
-  line-height: 1;
+  top: 50%;
+  width: 12px;
+  height: 2px;
+  background: currentColor;
+  transform: translateY(-50%);
+}
+.questions summary::after {
+  rotate: 90deg;
 }
 .questions details[open] summary::after {
-  content: "−";
+  rotate: 0deg;
+  opacity: 0;
 }
 .questions p {
   padding-bottom: 20px;
@@ -825,17 +841,38 @@ dialog::backdrop {
 #photo-dialog {
   width: min(940px, calc(100% - 28px));
   background: #1c231e;
+  color: #fffdf6;
+  --dialog-duration: 200ms;
   overscroll-behavior: contain;
 }
 #photo-dialog img {
-  max-height: calc(100dvh - 26px);
+  height: min(72vw, calc(100dvh - 92px));
   object-fit: contain;
+}
+.photo-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  text-align: center;
+}
+.photo-controls .button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 1.125rem;
+}
+.photo-controls [aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .booking-dialog {
   width: min(494px, calc(100% - 24px));
   padding: clamp(20px, 5vw, 36px);
   overscroll-behavior: contain;
+  --dialog-duration: 240ms;
 }
 .booking-dialog h2 {
   margin-right: 36px;
@@ -889,24 +926,22 @@ dialog::backdrop {
 .booking-dialog:has(.booking-result:not([hidden])) .booking-summary {
   border-inline-start: 3px solid #344b31;
 }
+.booking-success:not([hidden]) {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  margin-bottom: 15px;
+  border-radius: 50%;
+  background: #e0efe6;
+  color: #19553b;
+  font-size: 1.6rem;
+}
 @media (max-width: 490px) {
   .booking-dialog .button {
     width: 100%;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .booking-dialog[open],
-  .booking-result:not([hidden]) {
-    animation: booking-appear 0.24s ease-out;
-  }
-}
-@keyframes booking-appear {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
 @media (max-width: 940px) {
   .desktop-nav {
     display: none;
@@ -997,27 +1032,126 @@ dialog::backdrop {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .direction-image img,
-  .gallery img {
-    transition: transform 0.35s ease;
+  .hero h1 > :is(span, em) {
+    display: inline-block;
+    --enter-offset: 4px;
+    animation: move-in 290ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
   }
-  .direction-image:hover img,
-  .gallery a:hover img {
-    transform: scale(1.055);
+  .hero h1 > em {
+    --enter-offset: 8px;
+    animation-duration: 330ms;
+    animation-delay: 60ms;
   }
   .section-entered {
-    animation: section-appear 0.48s ease-out;
+    --enter-offset: 7px;
+    animation: move-in 300ms ease-out;
+  }
+  :is(.header-cta, .mobile-nav summary, .close) {
+    transition: translate 110ms ease-out;
+  }
+  :is(.button, .group-tabs button, .header-cta, .mobile-nav summary, .close):active:not(:disabled, [aria-disabled="true"]) {
+    translate: 0 1px;
+  }
+  .mobile-nav summary span {
+    transition: transform 170ms ease-out;
+  }
+  .mobile-nav::details-content {
+    transition: content-visibility 170ms allow-discrete;
+  }
+  .mobile-nav nav {
+    transition: opacity 170ms ease-out, translate 170ms ease-out;
+  }
+  .mobile-nav:not([open]) nav {
+    opacity: 0;
+    translate: 0 -5px;
+    pointer-events: none;
+  }
+  .questions summary::after {
+    transition: rotate 200ms ease, opacity 200ms ease;
+  }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .questions details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      block-size: 0;
+      transition: block-size 200ms ease, content-visibility 200ms allow-discrete;
+    }
+    .questions details[open]::details-content {
+      block-size: auto;
+    }
+  }
+  .schedule-entered {
+    animation: fade-in 150ms ease-out;
+  }
+  .booking-confirmed :is(h2, .booking-summary, .booking-result) {
+    animation: fade-in 180ms ease-out;
+  }
+  .booking-success:not([hidden]) {
+    --enter-offset: 4px;
+    animation: move-in 180ms ease-out;
+  }
+  dialog {
+    opacity: 0;
+    translate: 0 6px;
+    transition:
+      opacity var(--dialog-duration, 200ms) ease-out,
+      translate var(--dialog-duration, 200ms) ease-out,
+      display var(--dialog-duration, 200ms) allow-discrete,
+      overlay var(--dialog-duration, 200ms) allow-discrete;
+  }
+  dialog[open] {
+    opacity: 1;
+    translate: none;
+  }
+  dialog:not([open]),
+  dialog:not([open])::backdrop {
+    pointer-events: none;
+  }
+  dialog::backdrop {
+    opacity: 0;
+    transition:
+      opacity var(--dialog-duration, 200ms) ease-out,
+      display var(--dialog-duration, 200ms) allow-discrete,
+      overlay var(--dialog-duration, 200ms) allow-discrete;
+  }
+  dialog[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .mobile-nav[open] nav {
+      opacity: 0;
+      translate: 0 -5px;
+    }
+    dialog[open] {
+      opacity: 0;
+      translate: 0 6px;
+    }
+    dialog[open]::backdrop {
+      opacity: 0;
+    }
   }
 }
-
-@keyframes section-appear {
-  from {
-    opacity: 0.35;
-    transform: translateY(14px);
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .direction,
+  .gallery img {
+    transition: scale 230ms ease-out;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  .direction:hover {
+    scale: 1.02;
+  }
+  .gallery a:hover img {
+    scale: 1.03;
+  }
+}
+@keyframes move-in {
+  from {
+    opacity: 0.68;
+    translate: 0 var(--enter-offset);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0.55;
   }
 }
 

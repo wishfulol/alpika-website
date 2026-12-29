@@ -99,6 +99,7 @@ function bookingCard({ id, canCancel, training, participant, phone, email, statu
     button.addEventListener("click", () => confirmCancellation(id, () => {
       button.remove();
       showStatus("cancelled");
+      badge.classList.add("status-updated");
       badge.tabIndex = -1;
       badge.focus();
     }));

@@ -23,12 +23,14 @@ test("родитель записывает ребёнка с клавиатур
     await dialog.getByRole("button", { name: "Записаться" }).click();
     await expect(phone).toBeFocused();
     await expect(phone).toHaveAccessibleDescription("Укажите телефон.");
+    await expect(dialog.getByText("✓", { exact: true })).toBeHidden();
     await expect(participant).toHaveValue("Анна Тестова");
     await phone.fill("+7 (900) 000-00-01");
     await email.fill("parent@example.test");
     await page.keyboard.press("Enter");
     const confirmation = page.getByRole("dialog", { name: "Вы записаны!" });
     await expect(confirmation.getByRole("heading")).toBeFocused();
+    await expect(confirmation.getByText("✓", { exact: true })).toBeVisible();
     await expect(confirmation.getByText(/28 декабря.*17:00/)).toBeVisible();
     await expect(confirmation.getByText("Детские занятия", { exact: true })).toBeVisible();
     await confirmation.getByRole("button", { name: "Вернуться к календарю" }).click();

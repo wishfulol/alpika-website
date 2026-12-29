@@ -1,9 +1,19 @@
 /// <reference types="vite/client" />
 
+import { mountPhotoGallery } from "./photo-gallery.js";
+
 const mobileMenu = document.querySelector(".mobile-nav");
 const menuToggle = mobileMenu?.querySelector("summary");
+const mobileNav = mobileMenu?.querySelector("nav");
 
-if (mobileMenu && menuToggle) {
+if (mobileMenu && menuToggle && mobileNav) {
+  const closeMenu = () => {
+    mobileMenu.removeAttribute("open");
+    mobileNav.inert = true;
+  };
+  mobileMenu.addEventListener("toggle", () => {
+    mobileNav.inert = !mobileMenu.hasAttribute("open");
+  });
   mobileMenu.addEventListener("keydown", (event) => {
     if (
       !(event instanceof KeyboardEvent) ||
@@ -11,23 +21,21 @@ if (mobileMenu && menuToggle) {
       !mobileMenu.hasAttribute("open")
     )
       return;
-    mobileMenu.removeAttribute("open");
+    closeMenu();
     menuToggle.focus();
   });
 
   mobileMenu.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => mobileMenu.removeAttribute("open"));
+    link.addEventListener("click", closeMenu);
   });
 
   document.addEventListener("pointerdown", (event) => {
     if (event.target instanceof Node && !mobileMenu.contains(event.target)) {
-      mobileMenu.removeAttribute("open");
+      closeMenu();
     }
   });
 
-  matchMedia("(max-width: 940px)").addEventListener("change", () => {
-    mobileMenu.removeAttribute("open");
-  });
+  matchMedia("(max-width: 940px)").addEventListener("change", closeMenu);
 }
 
 const groupTabs = document.querySelector(".group-tabs");
@@ -49,9 +57,13 @@ function showScheduleGroup(selectedPanel) {
   for (const { button, panel } of scheduleGroups) {
     const active = panel === selectedPanel;
     panel.hidden = !active;
+    if (!active) panel.classList.remove("schedule-entered");
     button.setAttribute("aria-pressed", String(active));
   }
-  if (changed) refreshCalendar?.();
+  if (changed) {
+    selectedPanel.classList.add("schedule-entered");
+    refreshCalendar?.();
+  }
 }
 
 const initialPanel = scheduleGroups[0]?.panel;
@@ -88,61 +100,20 @@ if (import.meta.env.MODE === "calendar") {
   }
 }
 
-const photoDialog = document.getElementById("photo-dialog");
-const enlargedPhoto = photoDialog?.querySelector("img");
-
-if (
-  photoDialog instanceof HTMLDialogElement &&
-  enlargedPhoto &&
-  typeof photoDialog.showModal === "function"
-) {
-  /** @type {HTMLAnchorElement | undefined} */
-  let opener;
-  let pressedBackdrop = false;
-
-  document.querySelectorAll(".gallery a").forEach((link) => {
-    if (!(link instanceof HTMLAnchorElement)) return;
-    const thumbnail = link.querySelector("img");
-    if (!thumbnail) return;
-
-    link.addEventListener("click", (event) => {
-      if (
-        event.button !== 0 ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey ||
-        event.altKey
-      )
-        return;
-
-      event.preventDefault();
-      opener = link;
-      enlargedPhoto.src = link.href;
-      enlargedPhoto.alt = thumbnail.alt;
-      photoDialog.showModal();
-    });
-  });
-
-  photoDialog.addEventListener("pointerdown", (event) => {
-    pressedBackdrop = event.target === photoDialog;
-  });
-  photoDialog.addEventListener("click", (event) => {
-    if (pressedBackdrop && event.target === photoDialog) photoDialog.close();
-  });
-  photoDialog.addEventListener("close", () => {
-    if (photoDialog.open) return;
-    pressedBackdrop = false;
-    opener?.focus({ preventScroll: true });
-    opener = undefined;
-  });
-}
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+mountPhotoGallery(reducedMotion);
 
 if ("IntersectionObserver" in window) {
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-
+  let anchorScroll = false;
+  let scrollTimeout = 0;
+  const endAnchorScroll = () => {
+    anchorScroll = false;
+    clearTimeout(scrollTimeout);
+  };
+  document.addEventListener("scrollend", endAnchorScroll);
   const sectionObserver = new IntersectionObserver((entries) => {
     for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
+      if (!entry.isIntersecting || anchorScroll) continue;
       const block = entry.target;
       sectionObserver.unobserve(block);
       if (reducedMotion.matches || block.matches(":focus-within")) continue;
@@ -161,10 +132,32 @@ if ("IntersectionObserver" in window) {
     }
   });
 
-  document
-    .querySelectorAll(".section > .shell, .contacts > .shell")
-    .forEach((block) => {
-      if (block.getBoundingClientRect().top >= window.innerHeight)
-        sectionObserver.observe(block);
-    });
+  const blocks = document.querySelectorAll(".section > .shell, .contacts > .shell");
+  /** @param {string} hash */
+  const skipReveal = (hash) => {
+    if (!hash) return;
+    for (const block of blocks) {
+      if (`#${block.parentElement?.id}` !== hash) continue;
+      sectionObserver.unobserve(block);
+      block.classList.remove("section-entered");
+    }
+  };
+  for (const block of blocks) {
+    if (block.getBoundingClientRect().top >= window.innerHeight) sectionObserver.observe(block);
+  }
+  skipReveal(location.hash);
+  window.addEventListener("hashchange", () => skipReveal(location.hash));
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element) || event.defaultPrevented || event.button !== 0 ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const link = event.target.closest('a[href^="#"]');
+    if (!(link instanceof HTMLAnchorElement) || link.target || link.hasAttribute("download")) return;
+    if (!document.getElementById(link.hash.slice(1))) return;
+    skipReveal(link.hash);
+    endAnchorScroll();
+    if (!reducedMotion.matches) {
+      anchorScroll = true;
+      scrollTimeout = window.setTimeout(endAnchorScroll, 1000);
+    }
+  });
 }

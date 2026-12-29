@@ -154,8 +154,17 @@
   margin-top: 16px;
 }
 .admin-confirmation {
+  --dialog-duration: 170ms;
   width: min(460px, calc(100% - 28px));
   padding: clamp(18px, 4vw, 32px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .record-status.status-updated {
+    animation: status-updated 380ms ease-out;
+  }
+}
+@keyframes status-updated {
+  from { background-color: #ebd5a5; }
 }
 .admin-confirmation h2 {
   font-size: clamp(1.2rem, 3vw, 1.65rem);

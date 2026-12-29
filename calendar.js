@@ -177,7 +177,8 @@ export function mountCalendar(groups, period) {
     loadController?.abort();
     loadController = new AbortController();
     const { signal } = loadController;
-    if (!loaded) status.textContent = "Загружаем тренировки…";
+    if (requestedId) status.textContent = "Проверяем доступность тренировки…";
+    else if (!loaded) status.textContent = "Загружаем тренировки…";
     try {
       const response = await fetch("./api/calendar", {
         signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
