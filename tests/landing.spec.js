@@ -76,6 +76,29 @@ test("справочная страница доступна без JavaScript",
   }
 });
 
+test("публичный лендинг даёт поисковикам и соцсетям адрес страницы и доступные ресурсы", async ({ page }) => {
+  const portfolio = "https://wishfulol.github.io/alpika-website/";
+  await page.goto("./");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", portfolio);
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", portfolio);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", await page.title());
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", /скалолазания/);
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", /Скалолаз/);
+  const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(image).toMatch(/^https:\/\/wishfulol\.github\.io\/alpika-website\//);
+  const favicon = await page.locator('link[rel="icon"]').getAttribute("href");
+  const imagePath = new URL(image ?? "", portfolio).href.slice(portfolio.length);
+  const imageResponse = await page.request.get(imagePath);
+  expect(imageResponse.ok()).toBe(true);
+  expect(imageResponse.headers()["content-type"]).toMatch(/^image\//);
+  const faviconURL = new URL(favicon ?? "", page.url());
+  expect(faviconURL.pathname).toBe("/alpika-website/favicon.svg");
+  expect((await page.request.get(faviconURL.href)).headers()["content-type"]).toMatch(/^image\/svg\+xml/);
+  const sitemap = await page.request.get("sitemap.xml");
+  expect(sitemap.ok()).toBe(true);
+  expect(await sitemap.text()).toContain(`<loc>${portfolio}</loc>`);
+});
+
 test("клавиатура открывает мобильную навигацию и ответы FAQ", async ({
   page,
 }) => {
