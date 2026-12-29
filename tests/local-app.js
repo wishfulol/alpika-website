@@ -20,9 +20,10 @@ export async function startLocalApp(now) {
       url: `http://127.0.0.1:${address.port}`,
       async stop() {
         try {
-          await new Promise((resolve, reject) =>
-            server.close((error) => (error ? reject(error) : resolve(undefined))),
-          );
+          await new Promise((resolve, reject) => {
+            server.close((error) => (error ? reject(error) : resolve(undefined)));
+            server.closeAllConnections();
+          });
         } finally {
           close();
         }

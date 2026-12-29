@@ -172,6 +172,33 @@ test("карточка направления открывает нужное с
   await expect(page.getByText("17:00", { exact: true })).toBeHidden();
 });
 
+test("галерея переключает пять кадров стрелками и кнопками с остановкой на краях", async ({ page }) => {
+  await page.goto("./");
+  const thumbnails = page.getByRole("link", { name: /^Увеличить фото/ });
+  const first = thumbnails.first();
+  await first.click();
+  const dialog = page.getByRole("dialog", { name: "Фотография" });
+  const previous = dialog.getByRole("button", { name: "Предыдущее фото" });
+  const next = dialog.getByRole("button", { name: "Следующее фото" });
+  const photo = dialog.getByRole("img");
+  await expect(previous).toBeDisabled();
+  await page.keyboard.press("ArrowLeft");
+  await expect(photo).toHaveAttribute("src", /alpika-gallery-02\.jpg$/);
+  for (const index of [3, 4, 5, 6]) {
+    await page.keyboard.press("ArrowRight");
+    await expect(photo).toHaveAttribute("src", new RegExp(`alpika-gallery-0${index}\\.jpg$`));
+  }
+  await expect(next).toBeDisabled();
+  await previous.click();
+  await expect(photo).toHaveAttribute("src", /alpika-gallery-05\.jpg$/);
+  await next.click();
+  await expect(photo).toHaveAttribute("src", /alpika-gallery-06\.jpg$/);
+  await expect(next).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(first).toBeFocused();
+});
+
 for (const width of [280, 320, 390, 768, 940, 941, 1440]) {
   test(`лендинг помещается в экран шириной ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
@@ -237,9 +264,12 @@ test("при уменьшенном движении содержимое вид
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("./");
   await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+  expect(await page.getByRole("heading", { level: 1 }).evaluate((heading) =>
+    heading.getAnimations({ subtree: true }).length,
+  )).toBe(0);
   const photo = page.getByRole("link", { name: /^Увеличить фото/ }).first();
   await photo.hover();
-  await expect(photo.locator("img")).toHaveCSS("transform", "none");
+  await expect(photo.locator("img")).toHaveCSS("scale", "none");
   const gallery = page.locator("#gallery");
   await expect(gallery.getByRole("heading")).toBeInViewport();
   expect(
@@ -247,4 +277,10 @@ test("при уменьшенном движении содержимое вид
       (section) => section.getAnimations({ subtree: true }).length,
     ),
   ).toBe(0);
+  await photo.click();
+  const dialog = page.getByRole("dialog", { name: "Фотография" });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.getByRole("img")).toHaveAttribute("src", /alpika-gallery-03\.jpg$/);
+  expect(await dialog.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0);
 });

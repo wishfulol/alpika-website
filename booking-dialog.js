@@ -10,6 +10,7 @@ export function mountBookingDialog({ refresh, restoreFocus }) {
   dialog.setAttribute("aria-labelledby", "booking-title");
   dialog.innerHTML = `
     <button class="close" type="button" aria-label="Закрыть окно">×</button>
+    <span class="booking-success" aria-hidden="true" hidden>✓</span>
     <h2 id="booking-title" tabindex="-1"></h2>
     <p class="booking-summary"><strong></strong><br><span></span></p>
     <form novalidate>
@@ -35,6 +36,7 @@ export function mountBookingDialog({ refresh, restoreFocus }) {
   document.body.append(dialog);
 
   const title = /** @type {HTMLElement} */ (dialog.querySelector("#booking-title"));
+  const success = /** @type {HTMLElement} */ (dialog.querySelector(".booking-success"));
   const summaryGroup = /** @type {HTMLElement} */ (dialog.querySelector(".booking-summary strong"));
   const summaryTime = /** @type {HTMLElement} */ (dialog.querySelector(".booking-summary span"));
   const form = /** @type {HTMLFormElement} */ (dialog.querySelector("form"));
@@ -116,6 +118,8 @@ export function mountBookingDialog({ refresh, restoreFocus }) {
         attempt = undefined;
         keepDraft = false;
         form.reset();
+        success.hidden = false;
+        dialog.classList.add("booking-confirmed");
         showResult("Вы записаны!");
       } else if (response.status === 409 && typeof data.message === "string") {
         keepDraft = true;
@@ -142,6 +146,8 @@ export function mountBookingDialog({ refresh, restoreFocus }) {
   return function openBooking(training, group, dateAndTime) {
     trainingId = training.id;
     title.textContent = "Запись на тренировку";
+    success.hidden = true;
+    dialog.classList.remove("booking-confirmed");
     summaryGroup.textContent = group;
     summaryTime.textContent = dateAndTime;
     phoneLabel.textContent = training.group === "kids" ? "Телефон родителя" : "Телефон для связи";
